@@ -4,7 +4,7 @@ import type { CachedCardMeta, CardKey, CollectionEntry } from "../types";
 import { cardNotePath } from "../cardLayout";
 import { errorText } from "../errors";
 import { langLabel } from "../language";
-import { findNote } from "../notes";
+import { findNote, noteName } from "../notes";
 import { rowId, withoutRows } from "../rows";
 import { isTcgdexId } from "./ApiService";
 import type { NoteEntries } from "./CollectionService";
@@ -57,14 +57,12 @@ export interface OrganizeResult {
 	failures: string[];
 }
 
-function countCards(entries: CollectionEntry[]): number {
+export function countCards(entries: CollectionEntry[]): number {
 	return entries.reduce((n, e) => n + e.quantity, 0);
 }
 
 /** "1 card", "2 cards". */
 export const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? "" : "s"}`;
-/** A note's path as shown to the user. */
-export const noteName = (path: string): string => path.replace(/\.md$/, "");
 
 /** Sorts the cards already in collection notes into the notes a layout picks for them. */
 export class CollectionOrganizer {
@@ -130,8 +128,8 @@ export class CollectionOrganizer {
 	}
 
 	/** Carry out a plan. A move that fails is reported and the others go on. */
-	run(plan: OrganizePlan, onProgress: OnProgress): Promise<OrganizeResult> {
-		return this.plugin.writer.enqueue(async () => {
+	async run(plan: OrganizePlan, onProgress: OnProgress): Promise<OrganizeResult> {
+		const { result } = await this.plugin.writer.change(async () => {
 			const before = await this.countCollection();
 			const failures: string[] = [];
 			let moved = 0;
@@ -148,7 +146,8 @@ export class CollectionOrganizer {
 			}
 			const after = await this.countCollection().catch(() => undefined);
 			return { moved, before, after, failures };
-		});
+		}, { moves: true });
+		return result;
 	}
 
 	/**

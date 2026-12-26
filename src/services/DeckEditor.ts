@@ -13,14 +13,17 @@ import {
 	tcgdexPrint,
 } from "../deckList";
 import { deckListsIn, editDeckList, findDeck, withBuilt } from "../deckNote";
+import { findNote } from "../notes";
 import { mapParallel, REQUESTS_AT_ONCE } from "../parallel";
 import { setAndNumber } from "../setAndNumber";
 import { defaultVariantForCard } from "../variants";
 import { isPocketId } from "./ApiService";
 import { buildEntryFromCard } from "./buildEntry";
+import type { CardChange } from "./CardChange";
 import type { FoundCard } from "./CardEquivalenceService";
 import { tcgLivePrint } from "./deckExport";
 import type { DeckPlace } from "./DeckLibrary";
+import type { ListNote } from "./NoteWriter";
 
 const MAX_RESULTS = 40;
 /** "PR-SV 44", "Dragapult ex 130": a set code or a name, and a number. */
@@ -38,6 +41,8 @@ export interface WishlistResult {
 	failed: number;
 	/** Added copies that may not be the cheapest version, since some could not be loaded. */
 	unsure: number;
+	/** What to undo; null if nothing was written. */
+	change: CardChange | null;
 }
 
 /** Changes deck notes, and adds the cards a deck is missing to a wishlist. */
@@ -110,8 +115,8 @@ export class DeckEditor {
 	 * version of each card. Any version already on it counts, so running it
 	 * again adds nothing.
 	 */
-	async addMissing(deck: Deck, wishlist: TFile): Promise<WishlistResult> {
-		const { collection, decks, markdown, writer } = this.plugin;
+	async addMissing(deck: Deck, wishlist: ListNote): Promise<WishlistResult> {
+		const { app, collection, decks, markdown, writer } = this.plugin;
 		const { cards } = await decks.priceMissing(deck.cards, () => true);
 		/** The cards the wishlist needs more copies of. */
 		const lacking = (content: string): MissingCard[] => {
@@ -122,15 +127,17 @@ export class DeckEditor {
 				return copies > 0 ? [{ ...missing, copies }] : [];
 			});
 		};
+		const note = findNote(app.vault, wishlist.path);
+		const current = note ? await writer.read(note) : wishlist.initialText ?? "";
 		const entries = new Map(
-			await mapParallel(lacking(await writer.read(wishlist)), REQUESTS_AT_ONCE, async (missing) => {
+			await mapParallel(lacking(current), REQUESTS_AT_ONCE, async (missing) => {
 				return [missing.card, await this.wishlistEntry(missing)] as const;
 			})
 		);
-		const result: WishlistResult = { added: 0, failed: 0, unsure: 0 };
+		const result: WishlistResult = { added: 0, failed: 0, unsure: 0, change: null };
 		if (!entries.size) return result;
-		await writer.enqueue(() =>
-			writer.modify(wishlist, (content) => {
+		const { change } = await writer.change(() =>
+			writer.modifyOrCreate(wishlist.path, (content) => {
 				for (const { card, copies, incomplete } of lacking(content)) {
 					const entry = entries.get(card);
 					if (!entry) {
@@ -142,9 +149,9 @@ export class DeckEditor {
 					if (incomplete) result.unsure += copies;
 				}
 				return content;
-			})
+			}, wishlist.initialText)
 		);
-		return result;
+		return { ...result, change };
 	}
 
 	/** The wishlist row for a missing card; null if the card can't be loaded. */

@@ -3,9 +3,11 @@ import { App, Notice, TFile } from "obsidian";
 import type PokemonCollectionPlugin from "../main";
 import { Deck, errorMessages } from "../deck";
 import { errorText } from "../errors";
+import { noteTitle } from "../notes";
 import type { WishlistResult } from "../services/DeckEditor";
 import { DeckExport, exportDeck } from "../services/deckExport";
 import { withListNote } from "./listNotes";
+import { undoableNotice } from "./undo";
 
 export function openNote(app: App, file: TFile): void {
 	void app.workspace.getLeaf("tab").openFile(file);
@@ -86,19 +88,20 @@ export function copiedMessages({ copies, leftOut, notes }: DeckExport): string[]
 /** Add the cards `deck` is missing to a wishlist, and say how it went. */
 export function addMissingToWishlist(plugin: PokemonCollectionPlugin, deck: Deck): Promise<void> {
 	return withListNote(plugin, "wishlist", "Add missing cards to which wishlist?", async (wishlist) => {
+		const title = noteTitle(wishlist.path);
 		try {
 			const result = await plugin.deckEditor.addMissing(deck, wishlist);
-			new Notice(wishlistMessage(result, wishlist.basename), result.failed || result.unsure ? 10000 : undefined);
+			undoableNotice(plugin, wishlistMessage(result, title), result.change, result.failed || result.unsure ? 10000 : undefined);
 		} catch (err) {
 			console.error("[pokemon-collection] failed to write the wishlist", err);
-			new Notice(`Could not write to ${wishlist.basename}: ${errorText(err)}.`, 10000);
+			new Notice(`Could not write to ${title}: ${errorText(err)}.`, 10000);
 		}
 	});
 }
 
 export const cards = (n: number): string => `${n} card${n === 1 ? "" : "s"}`;
 
-export function wishlistMessage({ added, failed, unsure }: WishlistResult, wishlist: string): string {
+export function wishlistMessage({ added, failed, unsure }: Omit<WishlistResult, "change">, wishlist: string): string {
 	if (!added && !failed) return `${wishlist} already has the missing cards.`;
 	return [
 		added ? `Added ${cards(added)} to ${wishlist}.` : "",

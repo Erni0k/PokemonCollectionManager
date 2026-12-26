@@ -12,6 +12,7 @@ Wszystkie polecenia znajdziesz w palecie poleceń (`Ctrl/Cmd + P`) pod nazwą **
 | **Add card from Cardmarket link** | Otwiera wyszukiwanie uzupełnione danymi z wklejonego adresu Cardmarket. → [Link z Cardmarket](adding-cards.md#link-z-cardmarket) |
 | **Add card manually** | Dodaje kartę, której nie ma w TCGdex. → [Karty ręczne](adding-cards.md#karty-ręczne) |
 | **Bulk add cards from list** | Dodaje wiele kart z wierszy `KOD NUMER [xSZTUKI] [wariant] [stan] [ocena] [język]`, np. `sv7 055 JA`. → [Dodawanie listą](adding-cards.md#dodawanie-listą) |
+| **Undo last card change** | Cofa ostatnie dodanie lub przeniesienie kart albo ostatnią zmianę miejsca. Notatki edytowane później zostają bez zmian. → [Cofanie zmiany](adding-cards.md#cofanie-zmiany) |
 
 ## Ceny
 

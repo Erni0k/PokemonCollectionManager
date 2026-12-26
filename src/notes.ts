@@ -26,6 +26,12 @@ export function withProperty(content: string, name: string, value: string): stri
 	return changed + content.slice(frontmatter.length);
 }
 
+/** A note's path as shown to the user. */
+export const noteName = (path: string): string => path.replace(/\.md$/, "");
+
+/** The name of the note at `path`, without its folder. */
+export const noteTitle = (path: string): string => noteName(path).split("/").pop() ?? path;
+
 /** A note or folder name without the characters Obsidian and file systems reject. */
 export function safeNoteName(name: string): string {
 	return name

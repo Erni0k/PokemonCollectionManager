@@ -8,6 +8,7 @@ All notable changes to Pokemon Collection Manager. Versions follow [semantic ver
 - **Add card** button at the top of every note with a card table, in Reading and Editing view. It adds to that note, whatever *Where new cards go* is set to. → [From a note with cards](docs/adding-cards.md#from-a-note-with-cards)
 - **Add card** icon in the ribbon. It does the same as the command. → [Adding cards from anywhere](docs/adding-cards.md#adding-cards-from-anywhere)
 - The cheapest version of a missing card in a deck is a link to that version on Cardmarket, in the `pokemon-deck` block and in the Decks view.
+- **Undo** button in the message after cards are added, and the **Undo last card change** command. They give every note the exact text it had before the last change, and never overwrite a note you edited since. The command also undoes moved cards, *Organize collection* and *Set location*. → [Undoing a change](docs/adding-cards.md#undoing-a-change)
 
 ### Changed
 - When a note has to be open to add cards and none is, the message has a button that opens the *Where new cards go* setting.

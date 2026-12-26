@@ -12,6 +12,7 @@ All commands are available from the command palette (`Ctrl/Cmd + P`) under **Pok
 | **Add card from Cardmarket link** | Paste a Cardmarket URL; the search opens pre-filled. → [Cardmarket link](adding-cards.md#from-a-cardmarket-link) |
 | **Add card manually** | Add a card TCGdex doesn't have. → [Manual cards](adding-cards.md#manual-cards) |
 | **Bulk add cards from list** | Add many cards from `CODE NUMBER [xQTY] [variant] [condition] [grade] [language]` lines, e.g. `sv7 055 JA`. → [Bulk add](adding-cards.md#bulk-add) |
+| **Undo last card change** | Undo the last cards that were added or moved, or the last location that was set. Notes edited since stay as they are. → [Undoing a change](adding-cards.md#undoing-a-change) |
 
 ## Prices
 

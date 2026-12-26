@@ -4,6 +4,7 @@ import { buildEntryFromCard } from "../services/buildEntry";
 import { defaultVariantForCard } from "../variants";
 import { addedMessage } from "./addedMessage";
 import { withListNote } from "./listNotes";
+import { undoableNotice } from "./undo";
 
 /** Add a copy of a card to a wishlist, in its usual variant unless one is given. Calls `onAdded` with the variant once it is there. */
 export async function addToWishlist(
@@ -18,11 +19,10 @@ export async function addToWishlist(
 	}
 	const variant = card.variant ?? defaultVariantForCard(full);
 	const entry = await buildEntryFromCard(plugin, full, variant, card.lang, 1, plugin.price.priceFor(full, variant));
-	await withListNote(plugin, "wishlist", `Add ${card.name} to which wishlist?`, async (file) => {
-		const added = { entry, qty: 1 };
-		const path = await plugin.writer.insertCards(file.path, [added]);
-		if (path === null) return;
-		new Notice(addedMessage([added], [path]));
+	await withListNote(plugin, "wishlist", `Add ${card.name} to which wishlist?`, async ({ path, initialText }) => {
+		const { cards, paths, change } = await plugin.writer.insertByNote(new Map([[path, [{ entry, qty: 1 }]]]), { initialText });
+		if (!cards.length) return;
+		undoableNotice(plugin, addedMessage(cards, paths), change);
 		onAdded(variant);
 	});
 }

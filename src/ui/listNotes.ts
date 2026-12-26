@@ -3,11 +3,15 @@ import type PokemonCollectionPlugin from "../main";
 import { errorText } from "../errors";
 import { createNote, findNote, safeNoteName } from "../notes";
 import type { ListType } from "../services/CollectionService";
+import type { ListNote } from "../services/NoteWriter";
 import { defaultListName, NotePickerModal } from "./ListModals";
 
 function listNotePath({ settings }: PokemonCollectionPlugin, name: string): string {
 	return [settings.collectionFolder.trim(), `${name}.md`].filter(Boolean).join("/");
 }
+
+const emptyList = (plugin: PokemonCollectionPlugin, type: ListType, name: string): string =>
+	`---\npokemon-list: ${type}\n---\n\n# ${name}\n\n${plugin.markdown.renderSection([])}\n`;
 
 /** Create a list note with frontmatter and an empty table (or return the existing one). */
 export async function createListNote(
@@ -24,16 +28,15 @@ export async function createListNote(
 		new Notice(`${safe} already exists — opening it.`);
 		return existing;
 	}
-	const content = `---\npokemon-list: ${type}\n---\n\n# ${safe}\n\n${plugin.markdown.renderSection([])}\n`;
-	return createNote(vault, path, content);
+	return createNote(vault, path, emptyList(plugin, type, safe));
 }
 
-/** Call `write` with the note of a list type: the only one, a new one if there is none, or the one the user picks. */
+/** Call `write` with the note of a list type: the only one, one still to be created if there is none, or the one the user picks. */
 export async function withListNote(
 	plugin: PokemonCollectionPlugin,
 	type: ListType,
 	prompt: string,
-	write: (file: TFile) => Promise<void>
+	write: (note: ListNote) => Promise<void>
 ): Promise<void> {
 	const { app, collection, writer } = plugin;
 	const notes = collection.getCandidateFiles().filter((f) => collection.listTypeOf(f) === type);
@@ -44,18 +47,18 @@ export async function withListNote(
 	if (notes.length) return write(notes[0]);
 
 	const name = defaultListName(type);
-	let file: TFile | null = findNote(app.vault, listNotePath(plugin, name));
+	const path = listNotePath(plugin, name);
+	const file = findNote(app.vault, path);
 	try {
 		// The type of a note created a moment ago may not be in the metadata cache yet.
 		if (file && collection.listTypeIn(await writer.read(file)) !== type) {
 			new Notice(`${file.basename} is not a ${type} note. Rename it, or create a ${type} note first.`, 10000);
 			return;
 		}
-		file ??= await createListNote(plugin, type, name);
 	} catch (err) {
-		console.error("[pokemon-collection] failed to open or create a list note", err);
-		new Notice(`Could not open or create ${name}: ${errorText(err)}.`, 10000);
+		console.error("[pokemon-collection] failed to open a list note", err);
+		new Notice(`Could not open ${name}: ${errorText(err)}.`, 10000);
 		return;
 	}
-	if (file) await write(file);
+	await write(file ?? { path, initialText: emptyList(plugin, type, name) });
 }

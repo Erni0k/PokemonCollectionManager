@@ -19,10 +19,11 @@ import { EXPORT_COLUMNS, readTable } from "./services/CsvImportService";
 import { toCsv } from "./csv";
 import { formatMoney } from "./currency";
 import { cardNotePath, layoutTemplate } from "./cardLayout";
-import { blockNote, ensureFolder, safeNoteName } from "./notes";
+import { blockNote, ensureFolder, findNote, noteTitle, safeNoteName } from "./notes";
 import { rowIdentity, withoutRows } from "./rows";
-import { InsertOptions, setEditorValue } from "./services/NoteWriter";
+import { InsertOptions, ListNote, setEditorValue } from "./services/NoteWriter";
 import { addedMessage } from "./ui/addedMessage";
+import { undoableNotice, undoCards } from "./ui/undo";
 import { errorText } from "./errors";
 import { CardSearchQuery, isTcgdexId } from "./services/ApiService";
 import { OrganizeModal } from "./ui/OrganizeModal";
@@ -81,6 +82,12 @@ export class CommandController {
 			id: "bulk-add",
 			name: "Bulk add cards from list",
 			callback: () => this.bulkAdd(),
+		});
+
+		plugin.addCommand({
+			id: "undo-card-change",
+			name: "Undo last card change",
+			callback: () => void undoCards(plugin),
 		});
 
 		plugin.addCommand({
@@ -313,7 +320,7 @@ export class CommandController {
 			targets,
 			`Move ${entry.name} (${entry.variant}) to which collection note?`,
 			(target) =>
-				void writer.enqueue(async () => {
+				void writer.change(async () => {
 					const qty = Math.max(1, entry.quantity);
 					try {
 						// Add first (merges into the same row if there is one), then
@@ -328,7 +335,7 @@ export class CommandController {
 						console.error("[pokemon-collection] move failed", err);
 						new Notice(`Could not move the card to ${target.basename}: ${errorText(err)}`);
 					}
-				})
+				}, { moves: true })
 		).open();
 	}
 
@@ -342,8 +349,8 @@ export class CommandController {
 			}
 			const hasDecks = (await deckLibrary.decks()).length > 0;
 			new TradeCandidatesModal(this.plugin, hasDecks, (candidates) =>
-				void withListNote(this.plugin, "trade", "Add spare copies to which trade note?", (file) =>
-					this.writeTradeNote(file, candidates)
+				void withListNote(this.plugin, "trade", "Add spare copies to which trade note?", (note) =>
+					this.writeTradeNote(note, candidates)
 				)
 			).open();
 		} catch (err) {
@@ -353,33 +360,36 @@ export class CommandController {
 	}
 
 	/** Upsert candidates into a trade note with Qty = spare copies, and take off those without any (idempotent). */
-	private writeTradeNote(file: TFile, candidates: TradeCandidate[]): Promise<void> {
-		const { markdown: md, writer } = this.plugin;
+	private async writeTradeNote({ path, initialText }: ListNote, candidates: TradeCandidate[]): Promise<void> {
+		const { app, collection, markdown: md, writer } = this.plugin;
+		const title = noteTitle(path);
 		const spare = candidates.filter((c) => c.surplus);
 		const needed = new Set(candidates.filter((c) => !c.surplus).map((c) => rowIdentity(c.entry)));
 		let removed = 0;
-		return writer.enqueue(async () => {
+		await writer.change(async () => {
 			try {
-				await writer.modify(file, (content) => {
+				await writer.modifyOrCreate(path, (content) => {
+					collection.requireList(content, "trade");
 					const before = md.parseEntries(content);
 					const kept = before.filter((e) => !needed.has(rowIdentity(e)));
 					removed = before.length - kept.length;
 					return md.putEntries(content, md.autoSort(tradeRows(kept, spare)));
-				});
+				}, initialText);
 			} catch (err) {
 				console.error("[pokemon-collection] failed to write the trade note", err);
-				new Notice(`Could not write to ${file.basename}: ${errorText(err)}`, 10000);
+				new Notice(`Could not write to ${title}: ${errorText(err)}`, 10000);
 				return;
 			}
 			new Notice(
 				[
-					spare.length ? `Wrote ${cards(spare.length)} to ${file.basename}.` : "",
-					removed ? `Took ${cards(removed)} that your decks need off ${file.basename}.` : "",
+					spare.length ? `Wrote ${cards(spare.length)} to ${title}.` : "",
+					removed ? `Took ${cards(removed)} that your decks need off ${title}.` : "",
 				]
 					.filter(Boolean)
-					.join(" ") || `Nothing to change in ${file.basename}.`
+					.join(" ") || `Nothing to change in ${title}.`
 			);
-			await this.plugin.app.workspace.getLeaf(false).openFile(file);
+			const note = findNote(app.vault, path);
+			if (note) await app.workspace.getLeaf(false).openFile(note);
 		});
 	}
 
@@ -508,6 +518,7 @@ export class CommandController {
 			added: written.cards.length,
 			manual: written.cards.filter((c) => manual.has(c)).length,
 			notes: written.paths.length,
+			change: written.change,
 		};
 	}
 
@@ -582,10 +593,7 @@ export class CommandController {
 		for (const card of cards) addToNote(byNote, pathFor(card.entry), card);
 		const written = await this.plugin.writer.insertByNote(byNote, options);
 		if (written.cards.length) {
-			new Notice(
-				addedMessage(written.cards, written.paths),
-				written.paths.length > 1 ? 8000 : undefined
-			);
+			undoableNotice(this.plugin, addedMessage(written.cards, written.paths), written.change);
 		}
 		return written.cards;
 	}

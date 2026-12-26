@@ -1,6 +1,7 @@
 import { App, ButtonComponent, Modal, Notice, Setting, TFile } from "obsidian";
 import type PokemonCollectionPlugin from "../main";
 import { errorText } from "../errors";
+import type { CardChange } from "../services/CardChange";
 import {
 	autoMapping,
 	CSV_FIELD_LABELS,
@@ -13,6 +14,7 @@ import {
 	ResolveResult,
 } from "../services/CsvImportService";
 import { NotePickerModal } from "./ListModals";
+import { undoableNotice } from "./undo";
 
 /** "Export the whole collection or just this note?" */
 export class ExportScopeModal extends Modal {
@@ -66,6 +68,8 @@ export interface ImportOutcome {
 	added: number;
 	manual: number;
 	notes: number;
+	/** What to undo; null if nothing was written. */
+	change: CardChange | null;
 }
 
 /**
@@ -283,10 +287,12 @@ export class CsvImportModal extends Modal {
 				original: this.original,
 			});
 			const skipped = this.unresolved === "report" ? this.result.unresolved.length : 0;
-			new Notice(
+			undoableNotice(
+				this.plugin,
 				`Imported ${out.added} card row(s)${out.manual ? ` (${out.manual} manual)` : ""} into ${out.notes} note(s)${
 					skipped ? `; ${skipped} not recognised (see report)` : ""
-				}.`
+				}.`,
+				out.change
 			);
 			if (!skipped && !this.result.skipped.length) {
 				this.close();

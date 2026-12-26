@@ -82,6 +82,8 @@ src/
     PriceLookup.ts            Looks up prices card by card, for the pokemon-collect block
     CsvImportService.ts       CSV formats, column mapping and row resolution
     NoteWriter.ts             Queued note writes, through the open editor or on disk
+    CardChange.ts             What one action wrote to notes, so it can be undone
+    undoChange.ts             Undoes the last card change
     buildEntry.ts             Shared "card → table row" logic
     setLocation.ts            Writes a location to one or all cards of a note
     CollectionOrganizer.ts    "Organize collection": plans and carries out the moves
@@ -99,6 +101,7 @@ src/
     AddCardButtons.ts         "Add card" button in the header of notes with cards
     openNoteFirst.ts          "Open a note first" message
     addedMessage.ts           "Added … to …" message
+    undo.ts                   "Undo" button in messages, "Undo last card change"
     SetSuggest.ts             Set autocomplete
     locationField.ts          Location field with suggestions
     SetLocationModal.ts       "Set location" dialog

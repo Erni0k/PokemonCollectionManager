@@ -111,6 +111,16 @@ With [*Location column in table*](settings.md#tables) on, the windows that add c
 
 A row is identified by **card + variant + condition + grade + language**. Adding the same combination again increases that row's quantity (and refreshes its price). A different variant, condition, grade or language gets its own row — so a Near Mint and a Lightly Played copy, or an English and a German copy, of the same card are tracked separately.
 
+## Undoing a change
+
+The message shown after cards are added has an **Undo** button. The message disappears after a few seconds; after that, run **Undo last card change**.
+
+- One change can be undone: the last one. It is undone as a whole, also when a bulk add or a CSV import wrote to several notes.
+- Each note gets back the exact text it had before. A note that the change created is deleted the way *Deleted files* is set in Obsidian: to the system trash, to the `.trash` folder or permanently. Folders are kept.
+- A note is only put back if nothing in it has changed since. If you edited it, sorted its table or updated its prices, it stays as it is and a message names it. The other notes are still undone.
+- The command also undoes **Move card to collection**, **Organize collection**, **Set location**, and cards written to a trade note. When cards moved from one note to another, all the notes are put back or none of them, so no cards get lost or counted twice.
+- The last change is forgotten when Obsidian closes or the plugin is turned off. The price history is never changed.
+
 ## Which note cards go to
 
 The **Where new cards go** setting decides which note new cards are added to. It applies to all five ways of adding cards.

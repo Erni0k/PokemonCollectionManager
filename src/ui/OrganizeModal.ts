@@ -2,7 +2,8 @@ import { Modal, Notice, Setting } from "obsidian";
 import type PokemonCollectionPlugin from "../main";
 import { CARD_LAYOUTS, CardLayout, DEFAULT_CARD_TEMPLATE, layoutTemplate } from "../cardLayout";
 import { errorText } from "../errors";
-import { count, noteName } from "../services/CollectionOrganizer";
+import { noteName } from "../notes";
+import { count } from "../services/CollectionOrganizer";
 import type { OrganizePlan, OrganizeResult } from "../services/CollectionOrganizer";
 
 

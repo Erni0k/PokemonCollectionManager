@@ -23,7 +23,7 @@ export async function setLocation(
 ): Promise<number> {
 	const place = cleanLocation(location);
 	let changed = 0;
-	await writer.enqueue(() =>
+	await writer.change(() =>
 		writer.modify(file, (content) => {
 			const entries = md.parseEntries(content);
 			const targets = new Set(targetRows(entries, target));
