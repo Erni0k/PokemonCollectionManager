@@ -96,6 +96,8 @@ src/
     AddByLinkModal.ts         Cardmarket link entry
     ManualAddModal.ts         Manual card entry
     BulkAddModal.ts           Bulk add
+    AddCardButtons.ts         "Add card" button in the header of notes with cards
+    openNoteFirst.ts          "Open a note first" message
     addedMessage.ts           "Added … to …" message
     SetSuggest.ts             Set autocomplete
     locationField.ts          Location field with suggestions

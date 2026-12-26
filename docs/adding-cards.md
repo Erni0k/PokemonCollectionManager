@@ -2,7 +2,7 @@
 
 **English** · [Polski](pl/adding-cards.md)
 
-There are five ways to add cards. By default all of them write to the **active note**, so open the note you want to add to first; the plugin can also [pick the note for you](#which-note-cards-go-to). They work in both Editing and Reading view.
+There are five ways to add cards. By default all of them write to the **active note**, so open the note you want to add to first; the plugin can also [pick the note for you](#which-note-cards-go-to), and then you can [add cards from anywhere](#adding-cards-from-anywhere). They work in both Editing and Reading view.
 
 | Method | Best for |
 | --- | --- |
@@ -16,7 +16,7 @@ There are five ways to add cards. By default all of them write to the **active n
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/add-dark.webp"><img src="images/add-light.webp" alt="The Add card window with search results for Charizard ex" width="420"></picture>
 
-Run **Add card**. The search window has four fields:
+Run **Add card**, or click its icon in the ribbon or the **Add card** button at the top of a [note with cards](#from-a-note-with-cards). The search window has four fields:
 
 - **Card name** — any part of the name (`pika`, `Charizard ex`).
 - **Card number** — the collector number (`58`, `062`, `TG05`). Leading zeros don't matter.
@@ -132,6 +132,22 @@ With every option except *Open note*:
 - *Unsorted* takes the place of a missing rarity or set. Manual cards have no rarity, so sorting by rarity puts them in *Unsorted*.
 
 Changing the setting affects new cards only. To move the cards you already have, use **Organize collection**.
+
+### Adding cards from anywhere
+
+To add a card without opening a note first:
+
+1. In the settings, set **Where new cards go** to anything but *Open note*, for example *By set*.
+2. Click the **Add card** icon in the ribbon, or run **Add card**. It works from any note, from the Decks view and with nothing open. If a wishlist or trade list is open, the card goes there instead.
+3. Pick the card. It goes to its note, which is created if needed, and a message says which one.
+
+For one-key access, assign a hotkey to **Add card** in **Settings → Hotkeys**.
+
+With *Open note* the icon adds to the note you have open. If none is open, a message says so, and its **Open settings** button takes you to the setting.
+
+### From a note with cards
+
+Every note with a card table has an **Add card** button at the top, in Reading and Editing view. It always adds to that note, whatever the setting is, even if it is a wishlist or trade list. On a phone or in a narrow pane only its icon is shown. On a computer the button is hidden when *Show tab title bar* is off in Obsidian's appearance settings.
 
 ### Organizing cards you already have
 

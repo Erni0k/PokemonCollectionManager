@@ -28,15 +28,15 @@ Wtyczka może też sama tworzyć i wybierać notatki według rzadkości lub setu
 
 ## 4. Dodaj pierwszą kartę
 
-1. Otwórz notatkę i uruchom **Add card** z palety poleceń (`Ctrl/Cmd + P`).
+1. Otwórz notatkę i kliknij ikonę **Add card** na pasku bocznym albo uruchom **Add card** z palety poleceń (`Ctrl/Cmd + P`).
 2. Wpisz nazwę karty, np. `Pikachu`, albo kod setu i numer, np. `DRI 062`. Wyniki pojawiają się podczas pisania, a **Enter** wyszukuje od razu.
 3. Kliknij właściwą kartę.
 4. W następnym oknie wybierz **wariant**, **stan** (lub **ocenę** dla kart w slabach), **język**, **liczbę sztuk** i **cenę**. Cena jest już uzupełniona ze źródła cen, ale możesz ją zmienić.
 5. Kliknij **Add to note**.
 
-Za pierwszym razem wtyczka wstawi tabelę na końcu notatki. Potem będzie dodawać wiersze albo zwiększać liczbę sztuk w istniejących. Okno wyszukiwania zostaje otwarte, więc możesz od razu dodawać kolejne karty. Na koniec kliknij **Done**.
+Za pierwszym razem wtyczka wstawi tabelę na końcu notatki. Potem będzie dodawać wiersze albo zwiększać liczbę sztuk w istniejących. Okno wyszukiwania zostaje otwarte, więc możesz od razu dodawać kolejne karty. Na koniec kliknij **Done**. Od teraz notatka ma też u góry przycisk **Add card**.
 
-Inne sposoby, czyli linki z Cardmarket, listy i karty wpisywane ręcznie, opisuje strona [Dodawanie kart](adding-cards.md).
+Inne sposoby, czyli linki z Cardmarket, listy i karty wpisywane ręcznie, opisuje strona [Dodawanie kart](adding-cards.md). Jak dodawać karty bez otwierania notatki, przeczytasz w części [Dodawanie kart z dowolnego miejsca](adding-cards.md#dodawanie-kart-z-dowolnego-miejsca).
 
 ## 5. Obejrzyj kolekcję
 

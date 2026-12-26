@@ -28,6 +28,7 @@ import { GalleryBlock } from "./ui/GalleryBlock";
 import { DeckBlock } from "./ui/DeckBlock";
 import { DECKS_VIEW, DecksView, openDecks } from "./ui/DecksView";
 import { registerTableSort } from "./ui/tableSort";
+import { ADD_CARD_ICON, AddCardButtons } from "./ui/AddCardButtons";
 
 /** Legacy sidebar view type — detached on load so old leaves don't error. */
 const LEGACY_DASHBOARD_VIEW_TYPE = "pokemon-collection-dashboard";
@@ -52,6 +53,7 @@ export default class PokemonCollectionPlugin extends Plugin {
 	deckEditor!: DeckEditor;
 
 	commands!: CommandController;
+	settingTab!: PokemonCollectionSettingTab;
 	private autoUpdateHandle: number | null = null;
 
 	async onload(): Promise<void> {
@@ -140,10 +142,15 @@ export default class PokemonCollectionPlugin extends Plugin {
 		this.registerView(DECKS_VIEW, (leaf) => new DecksView(leaf, this));
 		this.addRibbonIcon("layers", "Open decks", () => void openDecks(this.app));
 
+		// "Add card" in the ribbon, and in every open note with a card table.
+		this.addRibbonIcon(ADD_CARD_ICON, "Add card", () => this.commands.addCard());
+		this.addChild(new AddCardButtons(this));
+
 		// Clickable column headers to sort collection tables in Reading view.
 		registerTableSort(this);
 
-		this.addSettingTab(new PokemonCollectionSettingTab(this.app, this));
+		this.settingTab = new PokemonCollectionSettingTab(this.app, this);
+		this.addSettingTab(this.settingTab);
 
 		this.restartAutoUpdate();
 	}

@@ -2,7 +2,7 @@
 
 [English](../adding-cards.md) · **Polski**
 
-Karty możesz dodawać na pięć sposobów. Domyślnie trafiają do **otwartej notatki**, więc najpierw otwórz tę, do której chcesz coś dodać. Wtyczka może też [wybierać notatkę za Ciebie](#do-której-notatki-trafiają-karty). Wszystkie sposoby działają w trybie edycji i w trybie odczytu.
+Karty możesz dodawać na pięć sposobów. Domyślnie trafiają do **otwartej notatki**, więc najpierw otwórz tę, do której chcesz coś dodać. Wtyczka może też [wybierać notatkę za Ciebie](#do-której-notatki-trafiają-karty), a wtedy dodasz kartę [z dowolnego miejsca](#dodawanie-kart-z-dowolnego-miejsca). Wszystkie sposoby działają w trybie edycji i w trybie odczytu.
 
 | Sposób | Kiedy się przydaje |
 | --- | --- |
@@ -16,7 +16,7 @@ Karty możesz dodawać na pięć sposobów. Domyślnie trafiają do **otwartej n
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../images/add-dark.webp"><img src="../images/add-light.webp" alt="Okno Add card z wynikami wyszukiwania Charizard ex" width="420"></picture>
 
-Uruchom **Add card**. Okno wyszukiwania ma cztery pola:
+Uruchom **Add card** albo kliknij jego ikonę na pasku bocznym lub przycisk **Add card** u góry [notatki z kartami](#z-notatki-z-kartami). Okno wyszukiwania ma cztery pola:
 
 - **Card name**: dowolna część nazwy (`pika`, `Charizard ex`).
 - **Card number**: numer karty (`58`, `062`, `TG05`). Zera na początku nie mają znaczenia.
@@ -132,6 +132,22 @@ Przy każdej opcji oprócz *Open note*:
 - Brak rzadkości lub setu zastępuje *Unsorted*. Karty ręczne nie mają rzadkości, więc przy sortowaniu według rzadkości trafiają do *Unsorted*.
 
 Zmiana ustawienia dotyczy tylko nowych kart. Te, które już masz, przeniesie **Organize collection**.
+
+### Dodawanie kart z dowolnego miejsca
+
+Aby dodać kartę bez otwierania notatki:
+
+1. W ustawieniach zmień **Where new cards go** na dowolną opcję oprócz *Open note*, na przykład *By set*.
+2. Kliknij ikonę **Add card** na pasku bocznym albo uruchom polecenie **Add card**. Działa z każdej notatki, z widoku Decks i gdy nic nie jest otwarte. Jeśli otwarta jest wishlista lub lista wymiany, karta trafi do niej.
+3. Wybierz kartę. Trafi do swojej notatki, która w razie potrzeby powstanie, a komunikat poda jej nazwę.
+
+Jeśli wolisz skrót klawiszowy, przypisz go do **Add card** w **Ustawienia → Skróty klawiszowe**.
+
+Przy *Open note* ikona dodaje do otwartej notatki. Jeśli żadna nie jest otwarta, zobaczysz komunikat, a jego przycisk **Open settings** otworzy to ustawienie.
+
+### Z notatki z kartami
+
+Każda notatka z tabelą kart ma u góry przycisk **Add card**, w trybie odczytu i edycji. Zawsze dodaje do tej notatki, niezależnie od ustawienia, także gdy jest wishlistą lub listą wymiany. Na telefonie i w wąskim panelu widać samą ikonę. Na komputerze przycisk znika, gdy w ustawieniach wyglądu Obsidiana wyłączysz opcję *Show tab title bar*.
 
 ### Porządkowanie kart, które już masz
 

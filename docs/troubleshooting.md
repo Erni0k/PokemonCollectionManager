@@ -5,7 +5,7 @@
 ## Adding cards
 
 **"Add card" says "Open a note first".**
-The card is added to the active note. Open (or click into) the note you want to add to, then run the command again. To add cards without opening a note, change [**Where new cards go**](adding-cards.md#which-note-cards-go-to) in the settings.
+The card is added to the active note. Open (or click into) the note you want to add to, then run the command again. To add cards without opening a note, change [**Where new cards go**](adding-cards.md#which-note-cards-go-to) in the settings; the button in the message takes you there.
 
 **A set code isn't recognised (e.g. a brand-new set).**
 Run **Refresh Pokémon sets** to download the latest set list, or **Rebuild Pokémon set index** to index every set code at once. Typing the TCGdex set id (`sv10-062`) always works.

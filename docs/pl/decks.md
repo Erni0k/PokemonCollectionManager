@@ -93,6 +93,7 @@ Japońskie Pokémony są dopasowywane do angielskich wersji. Japońskich trener�
 - **Ile kart z listy masz**, ilu brakuje lub nie znaleziono i ile kosztują brakujące w najtańszych wersjach. Ceny pochodzą z wybranego [źródła cen](prices.md#źródła-cen). Jeśli najtańsza oferta wersji kosztuje więcej niż jej zwykła cena, liczy się oferta. Wersje japońskie i te do sprawdzenia są pomijane.
 - **Ostrzeżenia**, gdy lista nie ma 60 kart albo ma więcej niż 4 karty o tej samej nazwie (podstawowych energii to nie dotyczy).
 - **Każdą kartę** z liczbą posiadanych i potrzebnych sztuk, Twoje wersje i [miejsca, w których je trzymasz](collection-table.md#miejsca-kart), jeśli są wpisane. Gdy sztuk brakuje, także złożone talie, które ich używają, i najtańszą wersję do kupienia.
+- **Link do Cardmarket** przy najtańszej wersji. Otwiera wersję, której cenę widzisz. Wariant, który ma na Cardmarket osobny produkt, ma też własny link. Pozostałe, jak większość reverse holo, mają wspólną stronę ze zwykłą kartą, dlatego tekst podaje, którego wariantu szukać. Gdy źródłem cen jest TCGplayer, link nadal prowadzi do Cardmarket, a cena może być tam inna. Jeśli TCGdex nie zna produktu, link [powstaje z nazwy karty](adding-cards.md#języki).
 - **Legalność w formacie Standard**, tylko informacyjnie. Karta jest legalna, jeśli legalna jest dowolna wersja, która działa tak samo.
 
 Blok i widok Decks odświeżają się, gdy zmienią się karty lub talie. Przy pierwszym wyświetleniu talii jej karty są wczytywane z TCGdex. Później pochodzą z pamięci podręcznej, więc talie działają też bez internetu.

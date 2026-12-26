@@ -12,7 +12,7 @@ Otwórz ustawienia Obsidiana i wybierz **Pokemon Collection Manager**.
 | **Price source** | Cardmarket (EUR) | *Cardmarket (EUR)* lub *TCGplayer (USD)*. Po zmianie uruchom **Update all collection prices**. → [Źródła cen](prices.md#źródła-cen) |
 | **Stale price after (days)** | `7` | Starsze ceny są wyróżnione w tabelach, na dashboardzie i w galerii. |
 | **Collection folder** | `Pokemon` | Folder, w którym dashboard, *Update all collection prices*, galerie folderu i eksport CSV szukają notatek kolekcji. Puste pole oznacza cały vault. Tu powstają też nowe notatki dashboardu, setów, kolekcji, talii i list oraz pliki eksportu. |
-| **Where new cards go** | Open note | Notatka, do której trafiają nowe karty: otwarta albo wybrana w folderze kolekcji według rzadkości, setu, obu naraz lub własnej ścieżki. Karty, które już masz, przeniesie **Organize collection**. → [Do której notatki trafiają karty](adding-cards.md#do-której-notatki-trafiają-karty) |
+| **Where new cards go** | Open note | Notatka, do której trafiają nowe karty: otwarta albo wybrana w folderze kolekcji według rzadkości, setu, obu naraz lub własnej ścieżki. Przy każdej opcji oprócz *Open note* możesz [dodawać karty z dowolnego miejsca](adding-cards.md#dodawanie-kart-z-dowolnego-miejsca). Przycisk **Add card** u góry notatki zawsze dodaje do niej. Karty, które już masz, przeniesie **Organize collection**. → [Do której notatki trafiają karty](adding-cards.md#do-której-notatki-trafiają-karty) |
 | **Note path** | `{set}/{rarity}` | Widoczne przy *Custom path*. Ścieżka wewnątrz folderu kolekcji. `{set}` i `{rarity}` są uzupełniane dla każdej karty, a `/` tworzy folder. |
 
 ## Tabele

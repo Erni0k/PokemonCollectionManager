@@ -28,15 +28,15 @@ To have the plugin create and pick notes for you, by rarity or by set, change [*
 
 ## 4. Add your first card
 
-1. Open the note and run **Add card** from the command palette (`Ctrl/Cmd + P`).
+1. Open the note and click the **Add card** icon in the ribbon, or run **Add card** from the command palette (`Ctrl/Cmd + P`).
 2. Type a card name such as `Pikachu`, or a set code and number such as `DRI 062`. Results appear as you type; press **Enter** to search immediately.
 3. Click the card you want.
 4. In the next window choose the **variant**, **condition** (or a **grade** for slabbed cards), **language**, **quantity** and **price**. The price is filled in from the price source and can be edited.
 5. Click **Add to note**.
 
-The plugin inserts a table at the end of the note the first time, and adds new rows (or increases the quantity of an existing row) after that. The search window stays open, so you can keep adding cards; click **Done** when you are finished.
+The plugin inserts a table at the end of the note the first time, and adds new rows (or increases the quantity of an existing row) after that. The search window stays open, so you can keep adding cards; click **Done** when you are finished. From now on the note also has an **Add card** button at the top.
 
-More ways to add cards — Cardmarket links, bulk lists, manual cards — are in [Adding cards](adding-cards.md).
+More ways to add cards — Cardmarket links, bulk lists, manual cards — are in [Adding cards](adding-cards.md). To add cards without opening a note first, see [Adding cards from anywhere](adding-cards.md#adding-cards-from-anywhere).
 
 ## 5. See your collection
 

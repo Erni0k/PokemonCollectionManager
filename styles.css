@@ -759,6 +759,14 @@ a.pokemon-collection-top-name:hover {
 	overflow-wrap: anywhere;
 }
 
+/* Obsidian shows no focus on links. The link often wraps, so each line gets the whole ring. */
+.pokemon-deck-info a:focus-visible {
+	border-radius: var(--radius-s);
+	box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
 .pokemon-deck-name {
 	font-size: var(--font-ui-medium);
 	color: var(--text-normal);
@@ -995,4 +1003,32 @@ td.pokemon-price-stale {
 
 .pokemon-price-warning + .pokemon-set-summary {
 	margin-top: 0.75rem;
+}
+
+/* ---- Add card --------------------------------------------------------- */
+.pokemon-add-card {
+	gap: var(--size-4-1);
+	font-size: var(--font-ui-small);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+/* Header buttons of a phone have a fixed width. */
+.is-phone .pokemon-add-card span {
+	display: none;
+}
+
+/* In a narrow pane the label would push out the title of the note. */
+body:not(.is-phone) .view-header:has(.pokemon-add-card) {
+	container: pokemon-note-header / inline-size;
+}
+
+@container pokemon-note-header (max-width: 400px) {
+	.pokemon-add-card span {
+		display: none;
+	}
+}
+
+.pokemon-notice-button {
+	margin-top: var(--size-4-2);
 }

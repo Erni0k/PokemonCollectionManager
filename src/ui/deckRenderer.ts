@@ -18,6 +18,9 @@ import {
 	reservedNote,
 	standardNote,
 } from "../deck";
+import { mapParallel, REQUESTS_AT_ONCE } from "../parallel";
+import { PRICE_SOURCES } from "../services/PriceService";
+import { defaultVariant, variantOptions } from "../variants";
 import { copyButton } from "./deckControls";
 
 interface RenderOptions {
@@ -73,6 +76,10 @@ export async function renderDeck(
 	if (prices.cards.some((m) => m.incomplete)) {
 		hint(root, "Some prices could not be loaded, so there may be cheaper versions.");
 	}
+	await mapParallel(prices.cards, REQUESTS_AT_ONCE, async (missing) => {
+		const priceEl = priceEls.get(missing.card);
+		if (priceEl && wanted()) await linkCheapest(plugin, priceEl, missing, prices.sourceLabel);
+	});
 }
 
 /** Returns the element for {@link deckStatus}. */
@@ -178,11 +185,32 @@ function renderCard(
 	return { row, price };
 }
 
+/** "Cheapest: €0.20 each, Prismatic Evolutions 071, Reverse Holo". The variant is named when it isn't the usual one. */
 function cheapestText({ copies, cheapest }: MissingCard, currency: string): string {
 	if (!cheapest) return "No price found";
-	const { price, print } = cheapest;
+	const { price, print, variant } = cheapest;
 	const each = copies > 1 ? " each" : "";
-	return `Cheapest: ${formatMoney(price, currency)}${each}, ${print.set?.name ?? ""}\u00a0${print.localId ?? ""}`;
+	const options = variantOptions(print);
+	const label = variant !== defaultVariant(options) && options.find((o) => o.value === variant)?.label;
+	const version = [`${print.set?.name ?? ""}\u00a0${print.localId ?? ""}`, label].filter(Boolean).join(", ");
+	return `Cheapest: ${formatMoney(price, currency)}${each}, ${version}`;
+}
+
+/** Turn the price of the cheapest version into a link to that version on Cardmarket, if it has one. */
+async function linkCheapest(
+	plugin: PokemonCollectionPlugin,
+	priceEl: HTMLElement,
+	{ cheapest }: MissingCard,
+	sourceLabel: string
+): Promise<void> {
+	if (!cheapest) return;
+	const href = await plugin.api.cardmarketUrlForCard(cheapest.print, "en", cheapest.variant);
+	if (!href) return;
+	const text = priceEl.textContent ?? "";
+	const fromCardmarket = sourceLabel === PRICE_SOURCES["tcgdex-cardmarket"].label;
+	const title = fromCardmarket ? "Open on Cardmarket" : `Open on Cardmarket. The price is from ${sourceLabel}.`;
+	priceEl.empty();
+	priceEl.createEl("a", { cls: "external-link", text, href, attr: { target: "_blank", rel: "noopener", title } });
 }
 
 function renderNotes(root: HTMLElement, cards: DeckCard[]): void {

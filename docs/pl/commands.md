@@ -8,7 +8,7 @@ Wszystkie polecenia znajdziesz w palecie poleceń (`Ctrl/Cmd + P`) pod nazwą **
 
 | Polecenie | Opis |
 | --- | --- |
-| **Add card** | Szuka karty w TCGdex i dodaje ją do bieżącej notatki albo do tej, którą wskazuje [*Where new cards go*](adding-cards.md#do-której-notatki-trafiają-karty). → [Wyszukiwanie](adding-cards.md#wyszukiwanie) |
+| **Add card** | Szuka karty w TCGdex i dodaje ją do bieżącej notatki albo do tej, którą wskazuje [*Where new cards go*](adding-cards.md#do-której-notatki-trafiają-karty). Jest też na pasku bocznym. → [Wyszukiwanie](adding-cards.md#wyszukiwanie) |
 | **Add card from Cardmarket link** | Otwiera wyszukiwanie uzupełnione danymi z wklejonego adresu Cardmarket. → [Link z Cardmarket](adding-cards.md#link-z-cardmarket) |
 | **Add card manually** | Dodaje kartę, której nie ma w TCGdex. → [Karty ręczne](adding-cards.md#karty-ręczne) |
 | **Bulk add cards from list** | Dodaje wiele kart z wierszy `KOD NUMER [xSZTUKI] [wariant] [stan] [ocena] [język]`, np. `sv7 055 JA`. → [Dodawanie listą](adding-cards.md#dodawanie-listą) |

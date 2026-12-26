@@ -1,4 +1,4 @@
-import { App, Notice, PluginSettingTab, Setting } from "obsidian";
+import { App, DropdownComponent, Notice, PluginSettingTab, Setting } from "obsidian";
 import type PokemonCollectionPlugin from "./main";
 import {
 	SORT_FIELD_LABELS,
@@ -106,12 +106,28 @@ export const DEFAULT_SETTINGS: PokemonCollectionSettings = {
 	autoSortDirection: "asc",
 };
 
+/** The settings window, which Obsidian's types leave out. */
+interface AppWithSettings extends App {
+	setting: { open(): void; openTabById(id: string): unknown };
+}
+
 export class PokemonCollectionSettingTab extends PluginSettingTab {
 	plugin: PokemonCollectionPlugin;
+	private cardLayoutDropdown?: DropdownComponent;
 
 	constructor(app: App, plugin: PokemonCollectionPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
+	}
+
+	/** Open the settings window at "Where new cards go". */
+	openAtCardLayout(): void {
+		const { setting } = this.app as AppWithSettings;
+		setting.open();
+		setting.openTabById(this.plugin.manifest.id);
+		const select = this.cardLayoutDropdown?.selectEl;
+		select?.scrollIntoView({ block: "center" });
+		select?.focus();
 	}
 
 	display(): void {
@@ -428,6 +444,7 @@ export class PokemonCollectionSettingTab extends PluginSettingTab {
 		};
 
 		layoutSetting.addDropdown((dd) => {
+			this.cardLayoutDropdown = dd;
 			for (const [layout, { label }] of Object.entries(CARD_LAYOUTS)) {
 				dd.addOption(layout, label);
 			}

@@ -29,6 +29,7 @@ import { OrganizeModal } from "./ui/OrganizeModal";
 import { SetLocationModal } from "./ui/SetLocationModal";
 import { CreateDeckModal } from "./ui/CreateDeckModal";
 import { openDecks } from "./ui/DecksView";
+import { openNoteFirst } from "./ui/openNoteFirst";
 
 /** Queue a card for the note at `path`. */
 function addToNote(byNote: Map<string, CardAdd[]>, path: string, card: CardAdd): void {
@@ -512,8 +513,9 @@ export class CommandController {
 
 	// --- Add card -----------------------------------------------------------
 
-	private addCard(): void {
-		const add = this.cardAdder();
+	/** Search for cards to add to `note`, or to where the other commands add them. */
+	addCard(note?: TFile): void {
+		const add = note ? this.noteAdder(note) : this.cardAdder();
 		if (!add) return;
 		new CardSearchModal(this.plugin, oneCard(add)).open();
 	}
@@ -548,10 +550,10 @@ export class CommandController {
 		const note = active?.extension === "md" ? active : null;
 		const template = layoutTemplate(settings);
 		if (note && (template === null || collection.listTypeOf(note) !== "collection")) {
-			return (cards) => this.addCards(cards, () => note.path);
+			return this.noteAdder(note);
 		}
 		if (template === null) {
-			new Notice('Open a note first, or change "Where new cards go" in the settings.');
+			openNoteFirst(this.plugin);
 			return null;
 		}
 		return (cards) =>
@@ -564,6 +566,10 @@ export class CommandController {
 					}),
 				{ ownedOnly: true }
 			);
+	}
+
+	private noteAdder(note: TFile): CardAdder {
+		return (cards) => this.addCards(cards, () => note.path);
 	}
 
 	/** Add cards to their notes and say where they went. Returns the cards that were written. */

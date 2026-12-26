@@ -5,7 +5,7 @@
 ## Dodawanie kart
 
 **„Add card” pokazuje „Open a note first”.**
-Karta trafia do otwartej notatki. Otwórz tę, do której chcesz ją dodać, lub kliknij w nią i uruchom polecenie ponownie. Aby dodawać karty bez otwierania notatki, zmień w ustawieniach [**Where new cards go**](adding-cards.md#do-której-notatki-trafiają-karty).
+Karta trafia do otwartej notatki. Otwórz tę, do której chcesz ją dodać, lub kliknij w nią i uruchom polecenie ponownie. Aby dodawać karty bez otwierania notatki, zmień w ustawieniach [**Where new cards go**](adding-cards.md#do-której-notatki-trafiają-karty). Prowadzi tam przycisk w komunikacie.
 
 **Kod setu nie jest rozpoznawany (np. zupełnie nowy set).**
 Uruchom **Refresh Pokémon sets**, aby pobrać najnowszą listę setów, albo **Rebuild Pokémon set index**, aby zapisać wszystkie kody naraz. Id setu z TCGdex (`sv10-062`) działa zawsze.
