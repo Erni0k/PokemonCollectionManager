@@ -2,6 +2,7 @@ import type PokemonCollectionPlugin from "../main";
 import type { CollectionEntry, TcgdexCardFull } from "../types";
 import { normalizeCondition, normalizeGrade } from "../condition";
 import { cleanLocation } from "../location";
+import { cardmarketProductId } from "../variants";
 
 export interface EntryOptions {
 	/** Raw condition (NM default). */
@@ -36,7 +37,7 @@ export async function buildEntryFromCard(
 	const printing = plugin.markdown.printingKey({ id, variant });
 	const market = plugin.price.priceFor(card, variant);
 	const now = new Date().toISOString();
-	const cardmarketUrl = await plugin.api.cardmarketUrlForCard(card, lang);
+	const cardmarketUrl = await plugin.api.cardmarketUrlForCard(card, lang, variant);
 
 	await plugin.cache.putMeta(printing, {
 		id,
@@ -50,7 +51,7 @@ export async function buildEntryFromCard(
 		cardUrl: plugin.api.cardPageUrl(id),
 		marketPrice: market,
 		currency: plugin.price.currency,
-		cardmarketId: card.pricing?.cardmarket?.idProduct,
+		cardmarketId: cardmarketProductId(card, variant),
 		cardmarketUrl,
 		lastPriceUpdate: market !== undefined ? now : undefined,
 		dateAdded: plugin.cache.getMeta(printing)?.dateAdded ?? now,

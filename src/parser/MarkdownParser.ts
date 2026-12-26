@@ -1,6 +1,6 @@
 import type PokemonCollectionPlugin from "../main";
 import type { CardKey, CollectionEntry, Variant } from "../types";
-import { cardmarketUrl } from "../cardmarket";
+import { cardmarketLink } from "../cardmarket";
 import { currencyFromText, formatMoney, parseMoney } from "../currency";
 import { cleanLocation, compareLocations, mergeLocations } from "../location";
 import { rowIdentity } from "../rows";
@@ -402,9 +402,7 @@ export class MarkdownParser {
 	 */
 	private nameCell(e: CollectionEntry): string {
 		const name = this.escape(e.name);
-		const url =
-			this.plugin.cache.getMeta(this.printingKey(e))?.cardmarketUrl ??
-			cardmarketUrl(e.setName, e.name);
+		const url = cardmarketLink(this.plugin.cache.getMeta(this.printingKey(e)), e.setName, e.name);
 		const link = e.name && url ? `[${name}](${url})` : name;
 		return `${link}<!--k:${this.escape(e.key)}-->`;
 	}

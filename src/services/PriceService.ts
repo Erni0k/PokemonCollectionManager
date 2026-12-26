@@ -7,7 +7,7 @@ import type {
 	TcgplayerPrice,
 } from "../types";
 import { currencySymbol } from "../currency";
-import { baseType, findDetail, oddSize, variantOptions } from "../variants";
+import { baseType, cardmarketProductId, findDetail, oddSize, variantOptions } from "../variants";
 import { DEFAULT_CONDITION_MULTIPLIERS, normalizeCondition } from "../condition";
 
 /** What a printing sells for, and its cheapest offer if known. */
@@ -259,7 +259,7 @@ export class PriceService {
 		if (!card) return undefined;
 		const price = this.provider.priceFor(card, variant);
 		const now = new Date().toISOString();
-		const cardmarketUrl = await this.plugin.api.cardmarketUrlForCard(card, lang);
+		const cardmarketUrl = await this.plugin.api.cardmarketUrlForCard(card, lang, variant);
 
 		await this.plugin.cache.putMeta(key, {
 			id,
@@ -273,7 +273,7 @@ export class PriceService {
 			cardUrl: this.plugin.api.cardPageUrl(id),
 			marketPrice: price,
 			currency: this.provider.currency,
-			cardmarketId: card.pricing?.cardmarket?.idProduct,
+			cardmarketId: cardmarketProductId(card, variant),
 			cardmarketUrl,
 			lastPriceUpdate: now,
 			dateAdded: prev?.dateAdded ?? now,

@@ -2,7 +2,7 @@
 import type { TcgdexCardFull, TcgdexVariantDetailed, TcgdexVariants } from "./types";
 import type { AggregatedCard } from "./services/CollectionService";
 import { langLabel } from "./language";
-import { resolveVariant, variantOptions } from "./variants";
+import { cardmarketProductId, resolveVariant, variantOptions } from "./variants";
 
 /** One collectible printing of a card (a master-set slot). */
 export interface SlotVariant {
@@ -19,6 +19,8 @@ export interface CardSlots {
 	localId: string;
 	name: string;
 	image?: string;
+	/** Cardmarket product id. Not in sets loaded before 1.4.3. */
+	cardmarketId?: number;
 	variants: SlotVariant[];
 	/** Printings without pricing, used to map owned variant text to slots. */
 	detailed?: TcgdexVariantDetailed[];
@@ -56,6 +58,7 @@ export function slotsOf(card: TcgdexCardFull): CardSlots {
 		localId: String(card.localId ?? ""),
 		name: card.name,
 		image: card.image,
+		cardmarketId: cardmarketProductId(card),
 		variants: variantOptions(card).map(({ value, label }) => ({ value, label })),
 		detailed: card.variants_detailed
 			?.filter((d) => d?.type)

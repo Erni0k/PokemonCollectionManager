@@ -158,4 +158,4 @@ Jak wybrać język przy dodawaniu:
 
 Wydania azjatyckie mają własne sety i id. Różnią się od angielskich, nawet gdy kod wygląda podobnie: japoński `SV7` to *Stellar Miracle*, a angielski `sv07` to *Stellar Crown*. Japoński `SV10` i angielski `sv10` to też różne sety. Zawsze dodawaj kartę w języku, w którym została wydrukowana.
 
-Linki do Cardmarket powstają z angielskiej wersji karty, bo Cardmarket używa angielskich nazw. Dla kart istniejących tylko po japońsku lub w innym języku wtyczka linkuje do wyszukiwania angielskiej nazwy Pokémona. Jeśli nie da się jej ustalić, np. dla niektórych japońskich kart trenerów, linku nie ma.
+Linki do Cardmarket otwierają produkt danej karty, jeśli TCGdex go zna. W przeciwnym razie powstają z angielskiej wersji karty, bo Cardmarket używa angielskich nazw. Dla kart istniejących tylko po japońsku lub w innym języku wtyczka linkuje do wyszukiwania angielskiej nazwy Pokémona. Jeśli nie da się jej ustalić, np. dla niektórych japońskich kart trenerów, linku nie ma.

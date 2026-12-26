@@ -1,7 +1,11 @@
 /**
  * Cardmarket link helpers.
  *
- * Cardmarket single-card pages follow the pattern
+ * A card whose Cardmarket product id is known is linked by that id, since
+ * Cardmarket often names sets and cards differently than TCGdex ("Mega
+ * Evolution Energies" / "Mega Evolution Energy").
+ *
+ * Other links are guessed from the names. Single-card pages follow the pattern
  *   https://www.cardmarket.com/en/Pokemon/Products/Singles/{Expansion}/{Card-Name}-{ABBR}{Number}
  * e.g. .../Singles/Darkness-Ablaze/Furret-DAA136. The set abbreviation lives
  * only on the full /sets/{id} endpoint, so the fully-qualified URL is built
@@ -9,7 +13,14 @@
  * fallback (no code suffix), and parsing pasted links.
  */
 
+import type { CachedCardMeta } from "./types";
+
 const CM_BASE = "https://www.cardmarket.com/en/Pokemon/Products";
+
+/** The page of a product; Cardmarket redirects it to the page with the names. */
+export function cardmarketProductUrl(id: number): string {
+	return `${CM_BASE}?idProduct=${id}`;
+}
 
 /** Slugify a name the way Cardmarket does for its URLs. */
 export function slug(value: string): string {
@@ -65,6 +76,16 @@ export function cardmarketUrl(setName: string, name: string): string | undefined
 	return isLatinName(setName)
 		? cardmarketSingleUrl(setName, name)
 		: cardmarketSearchUrl(name);
+}
+
+/** The link of a card in your notes. Links cached before 1.4.3 were guessed from the names, so the product id goes first. */
+export function cardmarketLink(
+	meta: CachedCardMeta | undefined,
+	setName: string,
+	name: string
+): string | undefined {
+	if (meta?.cardmarketId) return cardmarketProductUrl(meta.cardmarketId);
+	return meta?.cardmarketUrl ?? cardmarketUrl(setName, name);
 }
 
 /** Parsed hint extracted from a pasted Cardmarket URL. */

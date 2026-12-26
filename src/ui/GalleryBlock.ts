@@ -4,9 +4,10 @@ import type { AggregatedCard } from "../services/CollectionService";
 import type { SetSnapshot } from "../services/SetCompletionService";
 import { byNumber, CardSlots } from "../completion";
 import {
+	cardmarketLink,
+	cardmarketProductUrl,
 	cardmarketSearchUrl,
 	cardmarketSingleUrl,
-	cardmarketUrl,
 	isLatinName,
 } from "../cardmarket";
 import { formatMoney, isStale, timeAgo } from "../currency";
@@ -293,7 +294,7 @@ export class GalleryBlock extends MarkdownRenderChild {
 	private ownedTile(parent: HTMLElement, owned: AggregatedCard[], setCard?: CardSlots): void {
 		const main = owned.slice().sort((a, b) => b.unitPrice - a.unitPrice)[0];
 		const meta = this.plugin.cache.getMeta(main.printingKey);
-		const url = meta?.cardmarketUrl ?? cardmarketUrl(main.setName, main.name);
+		const url = cardmarketLink(meta, main.setName, main.name);
 		const qty = owned.reduce((s, c) => s + c.quantity, 0);
 
 		const tile = parent.createDiv({ cls: "pokemon-gallery-tile" });
@@ -319,13 +320,7 @@ export class GalleryBlock extends MarkdownRenderChild {
 	/** Greyed slot for a card of the set you don't own. */
 	private missingTile(parent: HTMLElement, card: CardSlots, snap?: SetSnapshot): void {
 		const tile = parent.createDiv({ cls: "pokemon-gallery-tile is-missing" });
-		// English data: the exact single ("…/Smoliv-DRI021"); else a name search.
-		const num = /^\d+$/.test(card.localId) ? card.localId.padStart(3, "0") : card.localId.toUpperCase();
-		const url =
-			snap && snap.lang === "en" && isLatinName(card.name)
-				? cardmarketSingleUrl(snap.name, card.name, snap.code ? `${snap.code}${num}` : undefined)
-				: cardmarketSearchUrl(card.name);
-		this.imageLink(tile, card.image, card.name, url);
+		this.imageLink(tile, card.image, card.name, missingCardUrl(card, snap));
 		cardCaption(tile, card.name, `#${card.localId} · missing`);
 	}
 
@@ -354,4 +349,12 @@ export class GalleryBlock extends MarkdownRenderChild {
 		cardImage(this.plugin, link, image, name);
 		return link;
 	}
+}
+
+function missingCardUrl(card: CardSlots, snap?: SetSnapshot): string {
+	if (card.cardmarketId) return cardmarketProductUrl(card.cardmarketId);
+	// English data: the exact single ("…/Smoliv-DRI021"); else a name search.
+	if (snap?.lang !== "en" || !isLatinName(card.name)) return cardmarketSearchUrl(card.name);
+	const num = /^\d+$/.test(card.localId) ? card.localId.padStart(3, "0") : card.localId.toUpperCase();
+	return cardmarketSingleUrl(snap.name, card.name, snap.code ? `${snap.code}${num}` : undefined);
 }

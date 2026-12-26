@@ -27,6 +27,7 @@ export class VariantSelectorModal extends Modal {
 	private onConfirm: AddCardCallback;
 
 	private selectedVariant: string;
+	private cardmarketLink!: HTMLAnchorElement;
 	private customVariant = "";
 	private language: string;
 	private lang: string;
@@ -96,17 +97,12 @@ export class VariantSelectorModal extends Modal {
 			}`,
 		});
 		meta.createEl("br");
-		const cmLink = meta.createEl("a", {
+		this.cardmarketLink = meta.createEl("a", {
 			text: "View on Cardmarket ↗",
 			cls: "pokemon-collection-cm-link",
 		});
-		cmLink.setAttr("target", "_blank");
-		void this.plugin.api
-			.cardmarketUrlForCard(this.card, this.lang)
-			.then((url) => {
-				if (url) cmLink.href = url;
-				else cmLink.hide(); // e.g. Japanese-only trainer: no English name
-			});
+		this.cardmarketLink.setAttr("target", "_blank");
+		void this.updateCardmarketLink();
 
 		if (this.plugin.settings.enableImagePreviews && this.card.image) {
 			const img = contentEl.createEl("img", {
@@ -126,6 +122,7 @@ export class VariantSelectorModal extends Modal {
 				dd.onChange((value) => {
 					this.selectedVariant = value;
 					this.toggleCustom(value === CUSTOM);
+					void this.updateCardmarketLink();
 					this.onVariantChanged();
 				});
 			});
@@ -221,6 +218,15 @@ export class VariantSelectorModal extends Modal {
 		this.priceComp?.setValue(
 			this.price !== undefined ? this.price.toFixed(2) : ""
 		);
+	}
+
+	/** Variants can be separate products on Cardmarket. */
+	private async updateCardmarketLink(): Promise<void> {
+		const variant = this.selectedVariant;
+		const url = await this.plugin.api.cardmarketUrlForCard(this.card, this.lang, variant);
+		if (variant !== this.selectedVariant) return;
+		if (url) this.cardmarketLink.href = url;
+		this.cardmarketLink.toggle(!!url); // e.g. Japanese-only trainer: no English name
 	}
 
 	private resolvedVariant(): string {

@@ -2,6 +2,11 @@
 
 All notable changes to Pokemon Collection Manager. Versions follow [semantic versioning](https://semver.org/); each version is a [GitHub release](https://github.com/Erni0k/PokemonCollectionManager/releases).
 
+## [Unreleased]
+
+### Fixed
+- Cardmarket links open the right page for cards that Cardmarket names differently, such as basic energy from Mega Evolution. Links now go to the card's product, also for variants that Cardmarket sells separately, such as a shadowless Charizard. Links in a note are replaced the next time the plugin writes its table. For cards you already have, separate variants get their own link when their price is updated, so graded ones keep the link of the regular card. Missing cards in full-set galleries get the new links after **Refresh prices** in the set completion block.
+
 ## [1.4.2] — 2026-12-26
 
 ### Fixed

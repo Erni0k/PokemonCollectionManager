@@ -135,6 +135,16 @@ export function findDetail(
 	return [...pool].sort((a, b) => extra(a) - extra(b))[0];
 }
 
+/** The Cardmarket product of a variant, else of the card. */
+export function cardmarketProductId(card: TcgdexCardFull, variant = ""): number | undefined {
+	const detail = findDetail(card, variant);
+	return (
+		detail?.pricing?.cardmarket?.idProduct ||
+		detail?.thirdParty?.cardmarket ||
+		card.pricing?.cardmarket?.idProduct
+	);
+}
+
 /** The TCGdex type a free-form variant string names, if recognisable. */
 export function baseType(variant: string): "normal" | "reverse" | "holo" | undefined {
 	const v = variant.toLowerCase();

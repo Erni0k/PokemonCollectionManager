@@ -8,12 +8,14 @@ import type {
 	TcgdexSetFull,
 } from "../types";
 import {
+	cardmarketProductUrl,
 	cardmarketSearchUrl,
 	cardmarketSingleUrl,
 	isLatinName,
 } from "../cardmarket";
 import type { SetIndexEntry } from "./SetIndexService";
 import { englishDetail } from "../variantNames";
+import { cardmarketProductId } from "../variants";
 
 const BASE_URL = "https://api.tcgdex.net/v2";
 
@@ -470,8 +472,9 @@ export class ApiService {
 	}
 
 	/**
-	 * Best Cardmarket single-card URL for a card, always built from English
-	 * data (Cardmarket uses English set + card names):
+	 * Best Cardmarket URL for a variant of a card: its product page if TCGdex
+	 * knows the product. Else a URL built from English data (Cardmarket uses
+	 * English set + card names):
 	 * `/Singles/{EN set}/{EN name}-{ABBR}{Number}`.
 	 *
 	 * For a non-English card the English printing is looked up by the same id
@@ -482,8 +485,12 @@ export class ApiService {
 	 */
 	async cardmarketUrlForCard(
 		card: TcgdexCardFull,
-		lang?: string
+		lang?: string,
+		variant?: string
 	): Promise<string | undefined> {
+		const product = cardmarketProductId(card, variant);
+		if (product) return cardmarketProductUrl(product);
+
 		const l = lang || this.lang;
 		const en = l === "en" ? card : await this.englishPrinting(card);
 
