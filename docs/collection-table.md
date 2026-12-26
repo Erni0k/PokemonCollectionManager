@@ -4,7 +4,7 @@
 
 Your collection is stored as a Markdown table inside your notes. The table **is** your data: there is no hidden database. Everything else the plugin keeps (images, rarity, price history) is extra data, and all of it except the price history can be rebuilt.
 
-In Reading view a table looks like this:
+In Reading view and Live Preview a table looks like this:
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/table-dark.webp"><img src="images/table-light.webp" alt="A collection table in a note, with card images, set, number, condition, price and location" width="620"></picture>
 
@@ -12,6 +12,7 @@ In Reading view a table looks like this:
 
 ```markdown
 <!-- pokemon-collection:start -->
+
 | Image | Card | Set | Number | Variant | Cond | Grade | Lang | Qty | Price |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | <img src="…/low.png" width="80" alt="Pikachu"> | [Pikachu](https://www.cardmarket.com/…)<!--k:sv10-003:reverse:NM--> | Destined Rivals | 003 | reverse | NM |  | EN | 2 | €4.00 |

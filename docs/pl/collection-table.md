@@ -4,7 +4,7 @@
 
 Kolekcja jest zapisana w notatkach jako tabela Markdown. Ta tabela **to Twoje dane**, nie ma żadnej ukrytej bazy. Wszystko inne, co przechowuje wtyczka (obrazki, rzadkość, historia cen), to dane pomocnicze. Poza historią cen można je odtworzyć.
 
-W trybie odczytu tabela wygląda tak:
+W trybie odczytu i w podglądzie na żywo tabela wygląda tak:
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../images/table-dark.webp"><img src="../images/table-light.webp" alt="Tabela kolekcji w notatce z obrazkami kart, setem, numerem, stanem, ceną i miejscem" width="620"></picture>
 
@@ -12,6 +12,7 @@ W trybie odczytu tabela wygląda tak:
 
 ```markdown
 <!-- pokemon-collection:start -->
+
 | Image | Card | Set | Number | Variant | Cond | Grade | Lang | Qty | Price |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | <img src="…/low.png" width="80" alt="Pikachu"> | [Pikachu](https://www.cardmarket.com/…)<!--k:sv10-003:reverse:NM--> | Destined Rivals | 003 | reverse | NM |  | EN | 2 | €4.00 |

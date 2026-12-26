@@ -89,6 +89,7 @@ Tabela jest czytelna także bez wtyczki:
 
 ```markdown
 <!-- pokemon-collection:start -->
+
 | Card | Set | Number | Variant | Cond | Grade | Lang | Qty | Price |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [Pikachu](https://www.cardmarket.com/…)<!--k:sv10-003:reverse:NM--> | Destined Rivals | 003 | reverse | NM |  | EN | 2 | €4.00 |

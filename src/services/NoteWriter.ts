@@ -3,12 +3,26 @@ import type PokemonCollectionPlugin from "../main";
 import type { CardAdd, CollectionEntry } from "../types";
 import { errorText } from "../errors";
 import { createNote, findNote } from "../notes";
+import { START_MARKER } from "../parser/MarkdownParser";
+
+/** Number of the line the card table starts on; -1 without one. */
+function tableLine(text: string): number {
+	const lines = text.split("\n");
+	const marker = lines.findIndex((l) => l.includes(START_MARKER));
+	return marker < 0 ? -1 : lines.findIndex((l, i) => i > marker && l.trimStart().startsWith("|"));
+}
 
 /** Replace the whole document while keeping the cursor position stable. */
 export function setEditorValue(editor: Editor, value: string): void {
 	const cursor = editor.getCursor();
+	const before = tableLine(editor.getValue());
+	const after = tableLine(value);
 	editor.setValue(value);
-	editor.setCursor(Math.min(cursor.line, editor.lineCount() - 1), cursor.ch);
+	// The table can move down by the empty line that versions before 1.4.3 didn't write.
+	const moved = before >= 0 && after >= 0 && cursor.line >= before ? after - before : 0;
+	const line = Math.min(cursor.line + moved, editor.lineCount() - 1);
+	// Obsidian pads the columns of a table while you edit a cell, so the line can get shorter.
+	editor.setCursor(line, Math.min(cursor.ch, editor.getLine(line).length));
 }
 
 export interface InsertOptions {

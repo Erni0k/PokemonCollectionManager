@@ -453,7 +453,8 @@ export class MarkdownParser {
 			line(columns.map(() => "---")),
 			...entries.map((e) => line(columns.map((c) => c.cell(e)))),
 		].join("\n");
-		return `${START_MARKER}\n${table}\n${END_MARKER}`;
+		// Live Preview draws a table only after an empty line.
+		return `${START_MARKER}\n\n${table}\n${END_MARKER}`;
 	}
 
 	// --- mutation helpers ---------------------------------------------------
