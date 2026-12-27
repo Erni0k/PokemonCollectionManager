@@ -1,4 +1,4 @@
-import { Editor, MarkdownView, Notice, TFile } from "obsidian";
+import { App, Editor, MarkdownView, Notice, TFile } from "obsidian";
 import type PokemonCollectionPlugin from "../main";
 import type { CardAdd, CollectionEntry } from "../types";
 import { errorText } from "../errors";
@@ -38,6 +38,15 @@ export function setEditorValue(editor: Editor, value: string): void {
 	const line = Math.min(cursor.line + moved, editor.lineCount() - 1);
 	// Obsidian pads the columns of a table while you edit a cell, so the line can get shorter.
 	editor.setCursor(line, Math.min(cursor.ch, editor.getLine(line).length));
+}
+
+/** The views `file` is being edited in. */
+export function editingViews({ workspace }: App, file: TFile): MarkdownView[] {
+	return workspace
+		.getLeavesOfType("markdown")
+		.flatMap(({ view }) =>
+			view instanceof MarkdownView && view.file === file && view.getMode() === "source" ? [view] : []
+		);
 }
 
 export interface InsertOptions {
@@ -109,24 +118,32 @@ export class NoteWriter {
 		});
 	}
 
-	/** The active view, if `file` is being edited in it. */
-	private editingView(file: TFile): MarkdownView | null {
-		const view = this.plugin.app.workspace.getActiveViewOfType(MarkdownView);
-		return view && view.file === file && view.getMode() === "source" ? view : null;
+	/**
+	 * The active view, if `file` is being edited in it. If not, text that other
+	 * panes haven't saved yet is saved first: their editors can be behind the
+	 * file, and Obsidian would mix that text with what is written to it.
+	 */
+	private async editingView(file: TFile): Promise<MarkdownView | null> {
+		const { app } = this.plugin;
+		const views = editingViews(app, file);
+		const active = app.workspace.getActiveViewOfType(MarkdownView);
+		if (active && views.includes(active)) return active;
+		for (const view of views) await view.save();
+		return null;
 	}
 
 	/** A note's current content, including edits that aren't saved yet. */
 	async read(file: TFile): Promise<string> {
-		return this.editingView(file)?.editor.getValue() ?? this.plugin.app.vault.read(file);
+		return (await this.editingView(file))?.editor.getValue() ?? this.plugin.app.vault.read(file);
 	}
 
 	/**
-	 * Rewrite a note's content: through the live editor when the note is open
-	 * in an editing mode (keeps the cursor and unsaved buffer), else on disk.
-	 * Resolves once the new content is saved.
+	 * Rewrite a note's content: through the live editor when the note is being
+	 * edited in the active pane (keeps the cursor and unsaved buffer), else on
+	 * disk. Resolves once the new content is saved.
 	 */
 	async modify(file: TFile, fn: (content: string) => string): Promise<void> {
-		const view = this.editingView(file);
+		const view = await this.editingView(file);
 		if (!view) {
 			let before = "";
 			const after = await this.plugin.app.vault.process(file, (content) => {

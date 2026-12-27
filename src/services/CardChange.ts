@@ -21,11 +21,15 @@ export interface ChangeOptions {
 	series?: string;
 }
 
+/** How long after a change the next one of its series still belongs to it. A later one is a new decision. */
+const SERIES_PAUSE_MS = 10_000;
+
 /** What one action wrote to notes, so that it can be undone. */
 export class CardChange {
 	readonly notes = new Map<TFile, ChangedNote>();
 	readonly moves: boolean;
 	readonly series?: string;
+	private lastWrite = 0;
 
 	constructor({ moves = false, series }: ChangeOptions) {
 		this.moves = moves;
@@ -33,6 +37,7 @@ export class CardChange {
 	}
 
 	record(file: TFile, before: string | null, after: string): void {
+		this.lastWrite = Date.now();
 		const earlier = this.notes.get(file);
 		this.notes.set(file, {
 			file,
@@ -48,9 +53,10 @@ export class CardChange {
 		return note !== undefined && before !== null && sameLines(note.after, before);
 	}
 
-	/** Take in the `next` change. Returns false if it is of another series or a note was edited in between. */
+	/** Take in the `next` change. Returns false if it is of another series, came too late or a note was edited in between. */
 	extend(next: CardChange): boolean {
 		if (this.series === undefined || this.series !== next.series) return false;
+		if (next.lastWrite - this.lastWrite > SERIES_PAUSE_MS) return false;
 		const notes = [...next.notes.values()];
 		if (notes.some(({ file, before, mixed }) => mixed || !this.leftAs(file, before))) return false;
 		for (const { file, before, after } of notes) this.record(file, before, after);

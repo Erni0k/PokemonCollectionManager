@@ -566,7 +566,8 @@ export class MarkdownParser {
 	/**
 	 * `content` with another quantity for the card on line number `line`, or
 	 * without that line if it is null. Unlike {@link replaceSection}, this
-	 * leaves the rest of the table as it is written.
+	 * leaves the rest of the table as it is written. Throws if the cell says
+	 * more than a number, since that would be lost.
 	 */
 	withQuantity(content: string, line: number, quantity: number | null): string {
 		this.requireReadable(content);
@@ -577,7 +578,10 @@ export class MarkdownParser {
 			const end = lines[line].slice(row.length);
 			const cells = this.rawCells(row);
 			// The first one is what comes before the first pipe.
-			cells[1 + this.quantityColumn(content)] = ` ${quantity} `;
+			const at = 1 + this.quantityColumn(content);
+			const old = (cells[at] ?? "").trim();
+			if (!/^[*_]*\d*[*_]*$/.test(old)) throw new Error(`the table says "${old}", which is not just a number`);
+			cells[at] = ` ${quantity} `;
 			lines[line] = cells.join("|") + end;
 		}
 		return lines.join("\n");

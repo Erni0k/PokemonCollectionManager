@@ -1,8 +1,9 @@
-import { Editor, MarkdownView, requireApiVersion, TFile } from "obsidian";
+import { requireApiVersion, TFile } from "obsidian";
 import type PokemonCollectionPlugin from "../main";
 import { errorText } from "../errors";
 import { countCards } from "./CollectionOrganizer";
 import { CardChange, ChangedNote, sameLines } from "./CardChange";
+import { editingViews } from "./NoteWriter";
 
 export interface UndoResult {
 	/** Notes that have their old text again. */
@@ -123,16 +124,8 @@ function replaceText(plugin: PokemonCollectionPlugin, file: TFile, from: string,
 
 /** Throws unless a note's `content` and the text in its editors, saved or not, are `expected`. */
 function requireText(plugin: PokemonCollectionPlugin, file: TFile, content: string, expected: string): void {
-	const texts = [content, ...editorsOf(plugin, file).map((editor) => editor.getValue())];
+	const texts = [content, ...editingViews(plugin.app, file).map((view) => view.editor.getValue())];
 	if (!texts.every((text) => sameLines(text, expected))) throw new Error("edited since");
-}
-
-function editorsOf({ app }: PokemonCollectionPlugin, file: TFile): Editor[] {
-	return app.workspace
-		.getLeavesOfType("markdown")
-		.flatMap(({ view }) =>
-			view instanceof MarkdownView && view.file === file && view.getMode() === "source" ? [view.editor] : []
-		);
 }
 
 /** Delete a note the way the user set up in Obsidian. */

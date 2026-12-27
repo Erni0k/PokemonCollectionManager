@@ -11,7 +11,7 @@ The card is added to the active note. Open (or click into) the note you want to 
 Click **Undo** in the message, or run **Undo last card change**. Only the last change can be undone. To remove an older card, delete its row from the table. See [Undoing a change](adding-cards.md#undoing-a-change).
 
 **Undo says "edited since".**
-Something in the note changed after the cards were added: your own edit, a sorted table, updated prices, sync or another plugin. The note is left alone so that nothing you wrote is lost. If you take the edit back, you can run **Undo last card change** again. Otherwise, correct the table by hand.
+Something in the note changed after the cards were added: your own edit, a sorted table, updated prices, sync or another plugin. Obsidian itself can also line up the columns of a table when you click into it in Live Preview. The note is left alone so that nothing you wrote is lost. If you take the edit back, you can run **Undo last card change** again. Otherwise, correct the table by hand.
 
 **A set code isn't recognised (e.g. a brand-new set).**
 Run **Refresh Pokémon sets** to download the latest set list, or **Rebuild Pokémon set index** to index every set code at once. Typing the TCGdex set id (`sv10-062`) always works.

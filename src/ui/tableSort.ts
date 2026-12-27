@@ -191,9 +191,6 @@ async function applySort(
 		const file = plugin.app.vault.getAbstractFileByPath(path);
 		if (!(file instanceof TFile)) return;
 
-		const content = await plugin.app.vault.read(file);
-		if (!plugin.markdown.hasSection(content)) return;
-
 		const prev = sortState.get(path);
 		const dir: SortDirection =
 			prev && prev.field === field
@@ -207,9 +204,7 @@ async function applySort(
 		const md = plugin.markdown;
 		const sortText = (text: string): string =>
 			md.replaceSection(text, md.sortEntries(md.parseEntries(text), field, dir)) ?? text;
-		if (sortText(content) !== content) {
-			await plugin.app.vault.process(file, sortText);
-		}
+		await plugin.writer.enqueue(() => plugin.writer.modify(file, sortText));
 		sortState.set(path, { field, dir });
 	} catch (err) {
 		console.error("[pokemon-collection] header sort failed", err);

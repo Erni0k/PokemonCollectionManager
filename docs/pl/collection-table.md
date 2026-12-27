@@ -44,8 +44,9 @@ W trybie odczytu przy każdej liczbie sztuk są przyciski **−** i **+**. Podcz
 
 - Zmienia się tylko liczba sztuk w tym wierszu. Inny wiersz tej samej karty, np. w innym języku, ma własne przyciski, a tabela nie jest sortowana od nowa.
 - Gdy nie zostałaby żadna sztuka, wtyczka pyta, czy usunąć wiersz. Po anulowaniu zostaje 1.
+- Jeśli w komórce jest coś więcej niż liczba, np. `2 (1 signed)`, wtyczka jej nie zmieni. Popraw ją ręcznie.
 - Jeśli wiersza już nie ma albo tabela w międzyczasie się zmieniła, nic się nie zapisuje, a wtyczka pokazuje komunikat.
-- **Undo last card change** cofa naraz wszystkie kliknięcia w jedną kartę i przywraca usunięty wiersz. Zobacz [Cofanie zmiany](adding-cards.md#cofanie-zmiany).
+- **Undo last card change** cofa naraz serię kliknięć w jedną kartę i przywraca usunięty wiersz. Po przerwie dłuższej niż 10 sekund zaczyna się nowa seria. Zobacz [Cofanie zmiany](adding-cards.md#cofanie-zmiany).
 
 Takie same przyciski mają kafelki [galerii](gallery.md).
 

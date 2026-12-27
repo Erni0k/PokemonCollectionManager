@@ -85,6 +85,7 @@ src/
     CardChange.ts             What one action wrote to notes, so it can be undone
     undoChange.ts             Undoes the last card change
     buildEntry.ts             Shared "card → table row" logic
+    changeQuantity.ts         One copy more or less in a row, or the row deleted
     setLocation.ts            Writes a location to one or all cards of a note
     CollectionOrganizer.ts    "Organize collection": plans and carries out the moves
     CardEquivalenceService.ts Every version of a card that works the same in play
@@ -102,11 +103,12 @@ src/
     openNoteFirst.ts          "Open a note first" message
     addedMessage.ts           "Added … to …" message
     undo.ts                   "Undo" button in messages, "Undo last card change"
+    quantity.ts               "−" and "+" buttons, and the question about the last copy
     SetSuggest.ts             Set autocomplete
     locationField.ts          Location field with suggestions
     SetLocationModal.ts       "Set location" dialog
     SortModal.ts              Sort field and direction picker
-    tableSort.ts              Clickable headers and price tooltips in Reading view
+    tableSort.ts              Clickable headers, quantity buttons and price tooltips in Reading view
     DashboardBlock.ts         pokemon-dashboard block
     DashboardRenderer.ts      Dashboard statistics and charts
     SetCompletionBlock.ts     pokemon-set block

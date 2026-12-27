@@ -11,7 +11,7 @@ Karta trafia do otwartej notatki. Otwórz tę, do której chcesz ją dodać, lub
 Kliknij **Undo** w komunikacie albo uruchom **Undo last card change**. Cofnąć można tylko ostatnią zmianę. Aby usunąć wcześniejszą kartę, skasuj jej wiersz w tabeli. Zobacz [Cofanie zmiany](adding-cards.md#cofanie-zmiany).
 
 **Cofanie pokazuje „edited since”.**
-Po dodaniu kart coś się w notatce zmieniło: przez Twoją edycję, sortowanie tabeli, aktualizację cen, synchronizację lub inną wtyczkę. Notatka zostaje bez zmian, żeby nie zginęło nic, co w niej napisano. Jeśli wycofasz tę edycję, możesz ponownie uruchomić **Undo last card change**. W przeciwnym razie popraw tabelę ręcznie.
+Po dodaniu kart coś się w notatce zmieniło: przez Twoją edycję, sortowanie tabeli, aktualizację cen, synchronizację lub inną wtyczkę. Także sam Obsidian może wyrównać kolumny tabeli, gdy klikniesz w nią w podglądzie na żywo. Notatka zostaje bez zmian, żeby nie zginęło nic, co w niej napisano. Jeśli wycofasz tę edycję, możesz ponownie uruchomić **Undo last card change**. W przeciwnym razie popraw tabelę ręcznie.
 
 **Kod setu nie jest rozpoznawany (np. zupełnie nowy set).**
 Uruchom **Refresh Pokémon sets**, aby pobrać najnowszą listę setów, albo **Rebuild Pokémon set index**, aby zapisać wszystkie kody naraz. Id setu z TCGdex (`sv10-062`) działa zawsze.

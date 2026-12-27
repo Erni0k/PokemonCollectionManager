@@ -44,8 +44,9 @@ In Reading view, every quantity has a **−** and a **+** button. While you edit
 
 - Only the quantity of that row changes. Another row of the same card, for example in another language, has its own buttons, and the table is not sorted again.
 - When no copy would be left, you are asked whether to delete the row. If you cancel, the quantity stays at 1.
+- A quantity that says more than a number, such as `2 (1 signed)`, is not changed. Edit it by hand.
 - If the row is gone or the table changed in the meantime, nothing is written and a message says so.
-- **Undo last card change** takes back all the clicks on one card at once, and brings back a deleted row. See [Undoing a change](adding-cards.md#undoing-a-change).
+- **Undo last card change** takes back a series of clicks on one card at once, and brings back a deleted row. After a pause of more than 10 seconds, a new series starts. See [Undoing a change](adding-cards.md#undoing-a-change).
 
 [Gallery](gallery.md) tiles have the same buttons.
 
