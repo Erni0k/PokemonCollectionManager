@@ -67,6 +67,7 @@ Every card in one place, owned and missing, with your progress and a button to a
 
 **Also included**
 
+- **Quick changes.** Add cards with a button in the note, change how many you have with **−** and **+**, and undo the last change.
 - **Notes that fill themselves.** New cards can be sorted into notes by rarity, by set or by your own path, and **Organize collection** does the same for the cards you already have.
 - **Real printings.** Normal, reverse holo, holo, 1st Edition, stamped and jumbo cards are kept apart. Graded cards (PSA, CGC, BGS …) keep your own price.
 - **Locations.** An optional column for where each card is, e.g. `Binder 2, p. 5`. Decks and trades show it too.

@@ -2,7 +2,7 @@
 
 All notable changes to Pokemon Collection Manager. Versions follow [semantic versioning](https://semver.org/); each version is a [GitHub release](https://github.com/Erni0k/PokemonCollectionManager/releases).
 
-## [Unreleased]
+## [1.5.0] — 2026-12-27
 
 ### Added
 - **Add card** button at the top of every note with a card table, in Reading and Editing view. It adds to that note, whatever *Where new cards go* is set to. → [From a note with cards](docs/adding-cards.md#from-a-note-with-cards)
@@ -16,6 +16,9 @@ All notable changes to Pokemon Collection Manager. Versions follow [semantic ver
 - A wide table in Reading view stays where you scrolled it when it is sorted or changed.
 - While you edit a note, the plugin replaces only the part of the text that changes, so galleries and other blocks in the note are no longer rebuilt from scratch after every change.
 - When a note has to be open to add cards and none is, the message has a button that opens the *Where new cards go* setting.
+
+### Fixed
+- When a note is being edited in another pane, text that isn't saved yet is now saved before the plugin changes the note or a click on a header sorts its table. Before, Obsidian could mix the two.
 
 ## [1.4.3] — 2026-12-27
 

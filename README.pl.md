@@ -69,6 +69,7 @@ Wszystkie karty w jednym miejscu, posiadane i brakujące, z postępem i przycisk
 
 **A także**
 
+- **Szybkie zmiany.** Dodasz karty przyciskiem w notatce, zmienisz ich liczbę przyciskami **−** i **+**, a ostatnią zmianę cofniesz.
 - **Notatki, które wypełniają się same.** Nowe karty mogą trafiać do notatek według rzadkości, setu lub własnej ścieżki, a **Organize collection** zrobi to samo z kartami, które już masz.
 - **Prawdziwe warianty.** Karty normal, reverse holo, holo, 1st Edition, ze stemplem i jumbo są liczone osobno. Karty z oceną (PSA, CGC, BGS …) zachowują Twoją cenę.
 - **Miejsca kart.** Opcjonalna kolumna z miejscem każdej karty, np. `Binder 2, p. 5`. Widać je też w taliach i przy wymianie.
