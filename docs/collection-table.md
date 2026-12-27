@@ -38,6 +38,17 @@ The plugin only reads and writes the text between the `pokemon-collection:start`
 | **Price** | Price per copy, with its currency symbol (`€` or `$`). |
 | **Location** | Optional: [where you keep the cards](#locations). |
 
+## Changing quantities
+
+In Reading view, every quantity has a **−** and a **+** button. While you edit a note, use the **Increase quantity** and **Decrease quantity** commands on the card under the cursor. You can give them hotkeys in **Settings → Hotkeys**. Live Preview shows no buttons, because Obsidian doesn't let plugins add them to its tables there.
+
+- Only the quantity of that row changes. Another row of the same card, for example in another language, has its own buttons, and the table is not sorted again.
+- When no copy would be left, you are asked whether to delete the row. If you cancel, the quantity stays at 1.
+- If the row is gone or the table changed in the meantime, nothing is written and a message says so.
+- **Undo last card change** takes back all the clicks on one card at once, and brings back a deleted row. See [Undoing a change](adding-cards.md#undoing-a-change).
+
+[Gallery](gallery.md) tiles have the same buttons.
+
 ## Locations
 
 The **Location** column holds free text that says where the cards are, such as `Binder 2, p. 5`. It is off by default. A table gets the column when *Location column in table* is on, or when at least one of its rows has a location. Turning the setting off never deletes a location: a table that has any keeps the column.
@@ -64,7 +75,7 @@ You can edit the table directly in Editing view:
 
 - **Qty**, **Price**, **Lang**, **Set**, **Number** and **Location** can be changed freely.
 - **Cond** and **Grade** can be changed too; the visible cell wins over the hidden comment, and the comment is updated the next time the plugin writes the table.
-- To delete a card, delete its row.
+- To delete a card, delete its row, or take away its last copy with [**Decrease quantity**](#changing-quantities).
 - Keep the column headers and the two marker comments intact.
 
 Older tables (for example with a visible ID column or without Cond/Grade columns) are still read correctly and are upgraded to the current format the next time the plugin writes the table.

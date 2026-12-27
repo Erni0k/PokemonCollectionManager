@@ -12,9 +12,11 @@ import {
 } from "../cardmarket";
 import { formatMoney, isStale, timeAgo } from "../currency";
 import { otherLanguage } from "../language";
-import { cardCaption, cardImage, copiesBadge } from "./cardTile";
+import { cardCaption, cardImage } from "./cardTile";
 import { priceButton } from "./DashboardBlock";
+import { Drawing } from "./Drawing";
 import { NoteChanges } from "./NoteChanges";
+import { keepStepperFocus, quantityStepper } from "./quantity";
 
 export type GallerySource = "this" | "folder";
 export type GallerySort = "number" | "price" | "name";
@@ -103,6 +105,7 @@ export class GalleryBlock extends MarkdownRenderChild {
 	private opts: GalleryOptions;
 	private sourcePath: string;
 	private page = 0;
+	private drawing: Drawing;
 	private unsubscribe: (() => void) | null = null;
 
 	constructor(
@@ -117,6 +120,7 @@ export class GalleryBlock extends MarkdownRenderChild {
 		this.sourcePath = sourcePath;
 		const inScope = this.opts.source === "this" ? (file: TFile): boolean => file.path === sourcePath : undefined;
 		this.addChild(new NoteChanges(plugin, () => void this.render(), inScope));
+		this.drawing = this.addChild(new Drawing(containerEl, (wanted) => this.draw(wanted)));
 	}
 
 	onunload(): void {
@@ -127,8 +131,20 @@ export class GalleryBlock extends MarkdownRenderChild {
 		return this.opts.lang || this.plugin.settings.preferredLanguage || "en";
 	}
 
-	async render(): Promise<void> {
+	render(): Promise<void> {
+		return this.drawing.redraw();
+	}
+
+	private async draw(wanted: () => boolean): Promise<void> {
 		const root = this.containerEl;
+		const { set } = this.opts;
+		if (!root.children.length) root.createEl("p", { cls: "pokemon-collection-hint", text: "Loading cards…" });
+		// Loaded before the old tiles go, so that a click in between is not lost.
+		let cards = await this.loadCards();
+		const setId = set && (await this.plugin.setCompletion.resolveSetId(set, this.lang));
+		if (!wanted()) return;
+
+		const giveFocus = keepStepperFocus(root);
 		root.empty();
 		root.addClass("pokemon-gallery");
 		root.setCssProps({ "--pg-size": `${this.opts.size}px` });
@@ -154,24 +170,20 @@ export class GalleryBlock extends MarkdownRenderChild {
 		refresh.onclick = () => void this.render();
 		const body = root.createDiv();
 
-		let cards = await this.loadCards();
-
-		// set: resolve once; filter (grid) or full set with missing slots (binder).
+		// set: filter (grid) or full set with missing slots (binder).
 		let snapshot: SetSnapshot | undefined;
-		let setId: string | undefined;
-		if (this.opts.set) {
-			setId = await this.plugin.setCompletion.resolveSetId(this.opts.set, this.lang);
+		if (set) {
 			if (!setId) {
 				body.createEl("p", {
 					cls: "pokemon-collection-hint",
-					text: `Unknown set “${this.opts.set}”. Use a set code like DRI or an id like sv10.`,
+					text: `Unknown set “${set}”. Use a set code like DRI or an id like sv10.`,
 				});
 				return;
 			}
 			cards = cards.filter((c) => setOf(c.id) === setId);
 			if (this.opts.layout === "binder") {
 				snapshot = await this.loadSnapshot(setId, body);
-				if (!snapshot) return;
+				if (!snapshot || !wanted()) return;
 			}
 		}
 
@@ -180,6 +192,7 @@ export class GalleryBlock extends MarkdownRenderChild {
 			const have = slots.filter((s) => s.owned.length).length;
 			title.setText(`${snapshot.code ? `${snapshot.name} (${snapshot.code})` : snapshot.name} · ${have}/${slots.length} owned`);
 			this.renderBinder(body, slots, snapshot);
+			giveFocus(root);
 			return;
 		}
 
@@ -208,6 +221,7 @@ export class GalleryBlock extends MarkdownRenderChild {
 			const grid = body.createDiv({ cls: "pokemon-gallery-grid" });
 			for (const c of sorted) this.ownedTile(grid, [c]);
 		}
+		giveFocus(root);
 	}
 
 	/** Cards of this note, or of every collection note in the folder. */
@@ -238,7 +252,6 @@ export class GalleryBlock extends MarkdownRenderChild {
 		this.unsubscribe = job.unsubscribe;
 		const snap = await job.promise;
 		job.unsubscribe();
-		this.unsubscribe = null;
 		box.remove();
 		if (!snap) {
 			body.createEl("p", {
@@ -295,13 +308,11 @@ export class GalleryBlock extends MarkdownRenderChild {
 		const main = owned.slice().sort((a, b) => b.unitPrice - a.unitPrice)[0];
 		const meta = this.plugin.cache.getMeta(main.printingKey);
 		const url = cardmarketLink(meta, main.setName, main.name);
-		const qty = owned.reduce((s, c) => s + c.quantity, 0);
 
 		const tile = parent.createDiv({ cls: "pokemon-gallery-tile" });
-		const link = this.imageLink(tile, main.image ?? setCard?.image, main.name, url);
-		copiesBadge(link, qty);
+		this.imageLink(tile, main.image ?? setCard?.image, main.name, url);
 
-		const variants = owned.map((c) => this.variantLabel(c)).join(", ");
+		const variants = owned.map((c) => this.variantLabel(c, owned.length > 1)).join(", ");
 		const num = main.number || setCard?.localId;
 		const cap = cardCaption(tile, main.name, [num && `#${num}`, variants].filter(Boolean).join(" · "), variants);
 		const price = cap.createDiv({
@@ -315,6 +326,7 @@ export class GalleryBlock extends MarkdownRenderChild {
 				price.addClass("pokemon-price-stale");
 			}
 		}
+		quantityStepper(this.plugin, tile, owned.flatMap((c) => c.rows));
 	}
 
 	/** Greyed slot for a card of the set you don't own. */
@@ -324,9 +336,9 @@ export class GalleryBlock extends MarkdownRenderChild {
 		cardCaption(tile, card.name, `#${card.localId} · missing`);
 	}
 
-	private variantLabel(c: AggregatedCard): string {
+	private variantLabel(c: AggregatedCard, withCopies: boolean): string {
 		const state = c.grade ? c.grade : c.condition && c.condition !== "NM" ? c.condition : "";
-		const qty = c.quantity > 1 ? `×${c.quantity}` : "";
+		const qty = withCopies && c.quantity > 1 ? `×${c.quantity}` : "";
 		return [c.variant, state, otherLanguage(c.language, this.lang), qty].filter(Boolean).join(" ");
 	}
 
@@ -336,7 +348,7 @@ export class GalleryBlock extends MarkdownRenderChild {
 		image: string | undefined,
 		name: string,
 		url: string | undefined
-	): HTMLElement {
+	): void {
 		const link = url
 			? tile.createEl("a", {
 					cls: "pokemon-gallery-img",
@@ -347,7 +359,6 @@ export class GalleryBlock extends MarkdownRenderChild {
 		// Obsidian would also open its own viewer for the image.
 		if (url) link.addEventListener("click", (ev) => ev.stopPropagation());
 		cardImage(this.plugin, link, image, name);
-		return link;
 	}
 }
 

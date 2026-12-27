@@ -2,14 +2,7 @@ import type { TFile } from "obsidian";
 import type PokemonCollectionPlugin from "../main";
 import type { CollectionEntry } from "../types";
 import { cleanLocation } from "../location";
-import { rowId } from "../rows";
-
-/** A row of a note's table. */
-export interface PickedRow {
-	/** Its position in the table. */
-	index: number;
-	card: CollectionEntry;
-}
+import { findRow, PickedRow } from "../rows";
 
 /** Which cards of a note get a location: one row, those without a location, or all. */
 export type LocationTarget = PickedRow | "empty" | "all";
@@ -38,10 +31,5 @@ export async function setLocation(
 function targetRows(entries: CollectionEntry[], target: LocationTarget): CollectionEntry[] {
 	if (target === "all") return entries;
 	if (target === "empty") return entries.filter((e) => !e.location);
-	// The note may have changed since the row was picked, and a card can have several rows.
-	const { index, card } = target;
-	const rows = entries.filter((e) => rowId(e) === rowId(card) && e.location === card.location);
-	if (rows.includes(entries[index])) return [entries[index]];
-	if (rows.length !== 1) throw new Error("the table has changed, try again");
-	return rows;
+	return [entries[findRow(entries, target)]];
 }

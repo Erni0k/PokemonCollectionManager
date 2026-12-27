@@ -1,3 +1,4 @@
+import type { TFile } from "obsidian";
 import type { CollectionEntry } from "./types";
 import { langLabel } from "./language";
 
@@ -16,6 +17,38 @@ export function rowIdentity(e: CollectionEntry): string {
  */
 export function rowId(e: CollectionEntry): string {
 	return JSON.stringify([e.key, e.language, e.setName, e.number]);
+}
+
+/** A row of a table. */
+export interface PickedRow {
+	/** Its position in the table. */
+	index: number;
+	card: CollectionEntry;
+}
+
+/** A row of the table in `file`. */
+export interface NoteRow extends PickedRow {
+	file: TFile;
+}
+
+export const TABLE_CHANGED = "the table has changed, try again";
+
+/** What tells the rows of a table apart: {@link rowId} and the location. */
+export function rowKey(e: CollectionEntry): string {
+	return JSON.stringify([rowId(e), e.location]);
+}
+
+/** Where in `entries` the picked row is now. Throws if it can't be told, as the note may have changed since. */
+export function findRow(entries: CollectionEntry[], { index, card }: PickedRow): number {
+	const same = entries.flatMap((e, i) => (rowKey(e) === rowKey(card) ? [i] : []));
+	if (same.includes(index)) return index;
+	if (same.length !== 1) throw new Error(TABLE_CHANGED);
+	return same[0];
+}
+
+/** "Pikachu (reverse, NM, EN, Box 1)" */
+export function rowLabel({ name, variant, grade, condition, language, location }: CollectionEntry): string {
+	return `${name} (${[variant, grade || condition, langLabel(language, ""), location].filter(Boolean).join(", ")})`;
 }
 
 /**

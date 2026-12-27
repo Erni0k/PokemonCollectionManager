@@ -20,7 +20,8 @@ import { toCsv } from "./csv";
 import { formatMoney } from "./currency";
 import { cardNotePath, layoutTemplate } from "./cardLayout";
 import { blockNote, ensureFolder, findNote, noteTitle, safeNoteName } from "./notes";
-import { rowIdentity, withoutRows } from "./rows";
+import { PickedRow, rowIdentity, withoutRows } from "./rows";
+import type { Step } from "./services/changeQuantity";
 import { InsertOptions, ListNote, setEditorValue } from "./services/NoteWriter";
 import { addedMessage } from "./ui/addedMessage";
 import { undoableNotice, undoCards } from "./ui/undo";
@@ -31,6 +32,7 @@ import { SetLocationModal } from "./ui/SetLocationModal";
 import { CreateDeckModal } from "./ui/CreateDeckModal";
 import { openDecks } from "./ui/DecksView";
 import { openNoteFirst } from "./ui/openNoteFirst";
+import { stepRow } from "./ui/quantity";
 
 /** Queue a card for the note at `path`. */
 function addToNote(byNote: Map<string, CardAdd[]>, path: string, card: CardAdd): void {
@@ -196,6 +198,22 @@ export class CommandController {
 		});
 
 		plugin.addCommand({
+			id: "increase-quantity",
+			name: "Increase quantity",
+			editorCallback: (editor, ctx) => {
+				if (ctx.file) this.changeQuantity(editor, ctx.file, 1);
+			},
+		});
+
+		plugin.addCommand({
+			id: "decrease-quantity",
+			name: "Decrease quantity",
+			editorCallback: (editor, ctx) => {
+				if (ctx.file) this.changeQuantity(editor, ctx.file, -1);
+			},
+		});
+
+		plugin.addCommand({
 			id: "organize-collection",
 			name: "Organize collection",
 			callback: () => new OrganizeModal(plugin).open(),
@@ -260,6 +278,18 @@ export class CommandController {
 		new SetLocationModal(this.plugin, file, entries, md.entryIndexAt(content, editor.getCursor().line)).open();
 	}
 
+	// --- Quantity -----------------------------------------------------------
+
+	private changeQuantity(editor: Editor, file: TFile, by: Step): void {
+		if (!this.canRead(file, editor.getValue())) return;
+		const row = this.rowAtCursor(editor);
+		if (!row) {
+			new Notice("Place the cursor on a card row in the collection table.");
+			return;
+		}
+		void stepRow(this.plugin, { file, ...row }, by);
+	}
+
 	// --- Dashboard note -----------------------------------------------------
 
 	/** Create (or open) a note containing a live `pokemon-dashboard` block. */
@@ -301,7 +331,7 @@ export class CommandController {
 			return;
 		}
 		if (!this.canRead(file, editor.getValue())) return;
-		const entry = this.cardAtCursor(editor);
+		const entry = this.rowAtCursor(editor)?.card;
 		if (!entry?.key) {
 			new Notice("Place the cursor on a card row in the wishlist table.");
 			return;
@@ -598,11 +628,12 @@ export class CommandController {
 		return written.cards;
 	}
 
-	/** The card on the table row under the cursor. */
-	private cardAtCursor(editor: Editor): CollectionEntry | undefined {
+	/** The table row under the cursor. */
+	private rowAtCursor(editor: Editor): PickedRow | null {
 		const { markdown: md } = this.plugin;
 		const content = editor.getValue();
-		return md.parseEntries(content)[md.entryIndexAt(content, editor.getCursor().line)];
+		const index = md.entryIndexAt(content, editor.getCursor().line);
+		return index < 0 ? null : { index, card: md.parseEntries(content)[index] };
 	}
 
 	/** Whether the cards of a note can be read; shows why if not. */
@@ -621,7 +652,7 @@ export class CommandController {
 	private async updateSelectedCard(editor: Editor, file: TFile): Promise<void> {
 		const md = this.plugin.markdown;
 		if (!this.canRead(file, editor.getValue())) return;
-		const row = this.cardAtCursor(editor);
+		const row = this.rowAtCursor(editor)?.card;
 		if (!row) {
 			new Notice("Place the cursor on a card row in the collection table.");
 			return;

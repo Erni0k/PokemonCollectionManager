@@ -38,6 +38,17 @@ Wtyczka czyta i zapisuje tylko tekst między znacznikami `pokemon-collection:sta
 | **Price** | Cena za sztukę z symbolem waluty (`€` lub `$`). |
 | **Location** | Opcjonalnie: [miejsce, w którym trzymasz karty](#miejsca-kart). |
 
+## Zmiana liczby sztuk
+
+W trybie odczytu przy każdej liczbie sztuk są przyciski **−** i **+**. Podczas edycji notatki użyj poleceń **Increase quantity** i **Decrease quantity** na karcie pod kursorem. Skróty do nich ustawisz w **Ustawienia → Skróty klawiszowe**. W podglądzie na żywo przycisków nie ma, bo Obsidian nie pozwala wtyczkom dodawać ich tam do tabel.
+
+- Zmienia się tylko liczba sztuk w tym wierszu. Inny wiersz tej samej karty, np. w innym języku, ma własne przyciski, a tabela nie jest sortowana od nowa.
+- Gdy nie zostałaby żadna sztuka, wtyczka pyta, czy usunąć wiersz. Po anulowaniu zostaje 1.
+- Jeśli wiersza już nie ma albo tabela w międzyczasie się zmieniła, nic się nie zapisuje, a wtyczka pokazuje komunikat.
+- **Undo last card change** cofa naraz wszystkie kliknięcia w jedną kartę i przywraca usunięty wiersz. Zobacz [Cofanie zmiany](adding-cards.md#cofanie-zmiany).
+
+Takie same przyciski mają kafelki [galerii](gallery.md).
+
 ## Miejsca kart
 
 W kolumnie **Location** wpisujesz dowolnym tekstem, gdzie są karty, np. `Binder 2, p. 5`. Domyślnie ta kolumna jest wyłączona. Tabela dostaje ją, gdy *Location column in table* jest włączone albo gdy choć jeden wiersz ma miejsce. Wyłączenie ustawienia nie usuwa miejsc: tabela, która je ma, zachowuje kolumnę.
@@ -64,7 +75,7 @@ Tabelę możesz zmieniać bezpośrednio w trybie edycji:
 
 - **Qty**, **Price**, **Lang**, **Set**, **Number** i **Location** możesz zmieniać dowolnie.
 - **Cond** i **Grade** też. Ważniejsza jest widoczna komórka, a ukryty komentarz zaktualizuje się przy następnym zapisie tabeli.
-- Aby usunąć kartę, usuń jej wiersz.
+- Aby usunąć kartę, usuń jej wiersz albo odejmij ostatnią sztukę poleceniem [**Decrease quantity**](#zmiana-liczby-sztuk).
 - Nie zmieniaj nagłówków kolumn ani dwóch komentarzy ze znacznikami tabeli.
 
 Starsze tabele, np. z widoczną kolumną ID albo bez kolumn Cond i Grade, nadal działają. Przy następnym zapisie dostaną obecny format.

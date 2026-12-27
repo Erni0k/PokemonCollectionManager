@@ -18,7 +18,9 @@ W nagłówku są dwa przyciski:
 - **Update prices** pobiera aktualne ceny pokazanych kart. Przy `source: this` są to karty z tej notatki. Przy `source: folder` aktualizuje wszystkie notatki kolekcji, tak jak *Update all collection prices*.
 - **Refresh** rysuje galerię od nowa z cen zapisanych już w notatkach, bez łączenia się z siecią.
 
-Każdy kafelek ma obrazek karty, oznaczenie ×N przy kilku sztukach i cenę (nieaktualne są wyróżnione), a kliknięcie prowadzi do strony karty na Cardmarket.
+Każdy kafelek ma obrazek karty, cenę (nieaktualne są wyróżnione) i liczbę sztuk, a kliknięcie obrazka prowadzi do strony karty na Cardmarket.
+
+Przyciski **−** i **+** na kafelku zmieniają liczbę sztuk w notatce, w trybie odczytu i w podglądzie na żywo. Działają tak samo jak [te w tabeli](collection-table.md#zmiana-liczby-sztuk). Jeśli kafelek obejmuje kilka wierszy, np. sztuki w dwóch notatkach albo kilka wariantów karty, wybierasz, który wiersz zmienić.
 
 ## Opcje
 

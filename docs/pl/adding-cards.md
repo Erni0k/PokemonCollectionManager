@@ -118,7 +118,7 @@ Komunikat po dodaniu kart ma przycisk **Undo**. Po kilku sekundach znika, a wted
 - Cofnąć można tylko ostatnią zmianę. Cofa się w całości, także gdy dodawanie listą lub import CSV objęły kilka notatek.
 - Każda notatka odzyskuje dokładnie taki tekst, jaki miała wcześniej. Notatka, która powstała przy tej zmianie, jest usuwana zgodnie z ustawieniem *Deleted files* w Obsidianie: do kosza systemowego, do folderu `.trash` albo na stałe. Foldery zostają.
 - Notatka wraca do poprzedniego stanu tylko wtedy, gdy nic się w niej od tego czasu nie zmieniło. Jeśli została edytowana, posortowana lub dostała nowe ceny, zostaje bez zmian, a komunikat podaje jej nazwę. Pozostałe notatki i tak są cofane.
-- Polecenie cofa też **Move card to collection**, **Organize collection**, **Set location** oraz karty zapisane na liście wymiany. Gdy karty przeszły z jednej notatki do drugiej, cofają się wszystkie notatki albo żadna, więc karty nie zginą ani nie policzą się podwójnie.
+- Polecenie cofa też **Move card to collection**, **Organize collection**, **Set location**, [zmiany liczby sztuk](collection-table.md#zmiana-liczby-sztuk) oraz karty zapisane na liście wymiany. Gdy karty przeszły z jednej notatki do drugiej, cofają się wszystkie notatki albo żadna, więc karty nie zginą ani nie policzą się podwójnie.
 - Ostatnia zmiana przepada po zamknięciu Obsidiana lub wyłączeniu wtyczki. Historia cen nigdy się przy tym nie zmienia.
 
 ## Do której notatki trafiają karty

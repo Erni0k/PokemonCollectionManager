@@ -345,7 +345,7 @@ export function mergeLanguages(cards: AggregatedCard[]): AggregatedCard[] {
 		byKey.set(
 			c.key,
 			same
-				? { ...same, language: "", notePaths: [...new Set([...same.notePaths, ...c.notePaths])] }
+				? { ...same, language: "", notePaths: [...new Set([...same.notePaths, ...c.notePaths])], rows: [...same.rows, ...c.rows] }
 				: c
 		);
 	}

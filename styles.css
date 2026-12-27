@@ -194,6 +194,105 @@ th.pokemon-sortable:hover {
 	opacity: 0.8;
 }
 
+/* "−" and "+" around a quantity */
+.pokemon-stepper {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-1);
+	/* Puts the "−" itself, not the edge of its button, in line with the text above. */
+	margin-inline: calc(var(--size-2-3) * -1);
+	white-space: nowrap;
+}
+
+/* The buttons are a little taller than a line of text. */
+body:not(.is-mobile) table[data-pokemon-note] .pokemon-stepper {
+	margin-block: calc(var(--size-2-1) * -1);
+}
+
+.is-mobile .pokemon-gallery-tile .pokemon-stepper {
+	justify-content: center;
+	margin-inline: 0;
+}
+
+.pokemon-stepper-count {
+	min-width: 2ch;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+
+.pokemon-gallery-tile .pokemon-stepper-count {
+	font-size: var(--font-ui-small);
+}
+
+.pokemon-stepper button {
+	width: 24px;
+	min-width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	box-shadow: none;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: var(--font-ui-large);
+	line-height: 1;
+	/* Quick taps must not zoom in. */
+	touch-action: manipulation;
+}
+
+/* Drawn here, so that a copied table has only the number. */
+.pokemon-stepper .is-minus::before {
+	content: "−";
+}
+
+.pokemon-stepper .is-plus::before {
+	content: "+";
+}
+
+/* A tapped button would keep the hover colour on a touch screen. */
+@media (hover: hover) {
+	.pokemon-stepper button:hover {
+		background: var(--background-modifier-hover);
+		color: var(--text-normal);
+	}
+}
+
+/* Obsidian's own look of a tapped button. */
+.pokemon-stepper button.mobile-tap:not(.clickable-icon) {
+	background: var(--background-modifier-hover);
+	box-shadow: none;
+	color: var(--text-normal);
+}
+
+.pokemon-stepper button:focus-visible {
+	box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+	color: var(--text-normal);
+}
+
+.is-mobile .pokemon-stepper button:not(.clickable-icon) {
+	width: 44px;
+	height: 44px;
+	padding: 0;
+}
+
+/* The buttons are taller than a line of text there. */
+.is-mobile table[data-pokemon-note] td {
+	vertical-align: middle;
+}
+
+@media print {
+	.pokemon-stepper {
+		margin: 0;
+	}
+
+	.pokemon-stepper button {
+		display: none;
+	}
+
+	.pokemon-stepper-count {
+		min-width: 0;
+	}
+}
+
 .pokemon-collection-bulk {
 	width: 100%;
 	font-family: var(--font-monospace);
@@ -557,6 +656,12 @@ a.pokemon-collection-top-name:hover {
 .pokemon-gallery-price {
 	font-size: var(--font-ui-smaller);
 	font-variant-numeric: tabular-nums;
+}
+
+.pokemon-gallery-tile .pokemon-stepper {
+	gap: 0;
+	margin-top: auto;
+	padding-top: var(--size-2-1);
 }
 
 .pokemon-gallery-tile.is-missing .pokemon-gallery-img img {

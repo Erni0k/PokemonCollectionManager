@@ -3,7 +3,8 @@ import type PokemonCollectionPlugin from "../main";
 import type { CollectionEntry } from "../types";
 import { errorText } from "../errors";
 import { cleanLocation } from "../location";
-import { LocationTarget, PickedRow, setLocation } from "../services/setLocation";
+import { PickedRow, rowLabel } from "../rows";
+import { LocationTarget, setLocation } from "../services/setLocation";
 import { cards } from "./deckControls";
 import { locationField } from "./locationField";
 
@@ -36,10 +37,9 @@ export class SetLocationModal extends Modal {
 		const scope = new Setting(contentEl).setName("Cards");
 		const all = `Every card in ${file.basename} (${entries.length})`;
 		if (picked) {
-			const { name, variant, grade, condition } = picked.card;
 			scope.addDropdown((dd) => {
 				dd.selectEl.setAttribute("aria-label", "Cards");
-				dd.addOptions({ card: `${name} (${variant}, ${grade || condition})`, note: all }).onChange((value) => {
+				dd.addOptions({ card: rowLabel(picked.card), note: all }).onChange((value) => {
 					this.wholeNote = value === "note";
 					this.renderActions();
 				});

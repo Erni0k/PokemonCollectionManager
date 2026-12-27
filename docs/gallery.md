@@ -18,7 +18,9 @@ The header has two buttons:
 - **Update prices** fetches current prices for the cards shown. With `source: this` that is the cards in this note; with `source: folder` it updates every collection note, like *Update all collection prices*.
 - **Refresh** redraws the gallery from the prices already in your notes, without network requests.
 
-Each tile shows the card image, a ×N badge for multiple copies, the price (stale prices highlighted) and links to the card's Cardmarket page.
+Each tile shows the card image, the price (stale prices highlighted) and the number of copies. The image links to the card's Cardmarket page.
+
+The **−** and **+** buttons on a tile change the number of copies in your note, in Reading view and Live Preview. They work like [those in a table](collection-table.md#changing-quantities). If a tile stands for several rows, for example copies in two notes or several variants of a card, you choose which row to change.
 
 ## Options
 

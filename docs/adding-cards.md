@@ -118,7 +118,7 @@ The message shown after cards are added has an **Undo** button. The message disa
 - One change can be undone: the last one. It is undone as a whole, also when a bulk add or a CSV import wrote to several notes.
 - Each note gets back the exact text it had before. A note that the change created is deleted the way *Deleted files* is set in Obsidian: to the system trash, to the `.trash` folder or permanently. Folders are kept.
 - A note is only put back if nothing in it has changed since. If you edited it, sorted its table or updated its prices, it stays as it is and a message names it. The other notes are still undone.
-- The command also undoes **Move card to collection**, **Organize collection**, **Set location**, and cards written to a trade note. When cards moved from one note to another, all the notes are put back or none of them, so no cards get lost or counted twice.
+- The command also undoes **Move card to collection**, **Organize collection**, **Set location**, [changed quantities](collection-table.md#changing-quantities), and cards written to a trade note. When cards moved from one note to another, all the notes are put back or none of them, so no cards get lost or counted twice.
 - The last change is forgotten when Obsidian closes or the plugin is turned off. The price history is never changed.
 
 ## Which note cards go to

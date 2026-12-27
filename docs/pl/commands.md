@@ -12,7 +12,7 @@ Wszystkie polecenia znajdziesz w palecie poleceń (`Ctrl/Cmd + P`) pod nazwą **
 | **Add card from Cardmarket link** | Otwiera wyszukiwanie uzupełnione danymi z wklejonego adresu Cardmarket. → [Link z Cardmarket](adding-cards.md#link-z-cardmarket) |
 | **Add card manually** | Dodaje kartę, której nie ma w TCGdex. → [Karty ręczne](adding-cards.md#karty-ręczne) |
 | **Bulk add cards from list** | Dodaje wiele kart z wierszy `KOD NUMER [xSZTUKI] [wariant] [stan] [ocena] [język]`, np. `sv7 055 JA`. → [Dodawanie listą](adding-cards.md#dodawanie-listą) |
-| **Undo last card change** | Cofa ostatnie dodanie lub przeniesienie kart albo ostatnią zmianę miejsca. Notatki edytowane później zostają bez zmian. → [Cofanie zmiany](adding-cards.md#cofanie-zmiany) |
+| **Undo last card change** | Cofa ostatnie dodanie lub przeniesienie kart albo ostatnią zmianę liczby sztuk lub miejsca. Notatki edytowane później zostają bez zmian. → [Cofanie zmiany](adding-cards.md#cofanie-zmiany) |
 
 ## Ceny
 
@@ -27,6 +27,8 @@ Wszystkie polecenia znajdziesz w palecie poleceń (`Ctrl/Cmd + P`) pod nazwą **
 | Polecenie | Opis |
 | --- | --- |
 | **Sort collection table** | Sortuje tabelę bieżącej notatki według pola i kierunku *(tryb edycji)*. → [Sortowanie](collection-table.md#sortowanie) |
+| **Increase quantity** | Dodaje sztukę karty pod kursorem *(tryb edycji)*. → [Zmiana liczby sztuk](collection-table.md#zmiana-liczby-sztuk) |
+| **Decrease quantity** | Odejmuje sztukę karty pod kursorem, a przed usunięciem ostatniej pyta *(tryb edycji)*. |
 | **Set location** | Zapisuje, gdzie trzymasz kartę pod kursorem lub wszystkie karty z bieżącej notatki *(tryb edycji)*. → [Miejsca kart](collection-table.md#miejsca-kart) |
 | **Organize collection** | Po podglądzie przenosi karty z notatek kolekcji do notatek wskazanych przez *Where new cards go*. → [Porządkowanie kart](adding-cards.md#porządkowanie-kart-które-już-masz) |
 

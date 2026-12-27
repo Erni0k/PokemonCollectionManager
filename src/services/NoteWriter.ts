@@ -13,12 +13,26 @@ function tableLine(text: string): number {
 	return marker < 0 ? -1 : lines.findIndex((l, i) => i > marker && l.trimStart().startsWith("|"));
 }
 
-/** Replace the whole document while keeping the cursor position stable. */
+/** Replace only the part of an editor's text that differs from `value`, since Obsidian redraws everything that is replaced. */
+function replaceChanged(editor: Editor, value: string): void {
+	const old = editor.getValue();
+	const shorter = Math.min(old.length, value.length);
+	let start = 0;
+	while (start < shorter && old[start] === value[start]) start++;
+	let end = 0;
+	while (end < shorter - start && old[old.length - 1 - end] === value[value.length - 1 - end]) end++;
+	const changed = value.slice(start, value.length - end);
+	editor.replaceRange(changed, editor.offsetToPos(start), editor.offsetToPos(old.length - end));
+}
+
+/** Change an editor's text to `value` while keeping the cursor position stable. */
 export function setEditorValue(editor: Editor, value: string): void {
+	// An editor has "\n" at the end of every line, whatever the file has.
+	value = value.replace(/\r\n?/g, "\n");
 	const cursor = editor.getCursor();
 	const before = tableLine(editor.getValue());
 	const after = tableLine(value);
-	editor.setValue(value);
+	replaceChanged(editor, value);
 	// The table can move down by the empty line that versions before 1.4.3 didn't write.
 	const moved = before >= 0 && after >= 0 && cursor.line >= before ? after - before : 0;
 	const line = Math.min(cursor.line + moved, editor.lineCount() - 1);

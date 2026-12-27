@@ -12,7 +12,7 @@ All commands are available from the command palette (`Ctrl/Cmd + P`) under **Pok
 | **Add card from Cardmarket link** | Paste a Cardmarket URL; the search opens pre-filled. → [Cardmarket link](adding-cards.md#from-a-cardmarket-link) |
 | **Add card manually** | Add a card TCGdex doesn't have. → [Manual cards](adding-cards.md#manual-cards) |
 | **Bulk add cards from list** | Add many cards from `CODE NUMBER [xQTY] [variant] [condition] [grade] [language]` lines, e.g. `sv7 055 JA`. → [Bulk add](adding-cards.md#bulk-add) |
-| **Undo last card change** | Undo the last cards that were added or moved, or the last location that was set. Notes edited since stay as they are. → [Undoing a change](adding-cards.md#undoing-a-change) |
+| **Undo last card change** | Undo the last cards that were added or moved, or the last quantity or location that was changed. Notes edited since stay as they are. → [Undoing a change](adding-cards.md#undoing-a-change) |
 
 ## Prices
 
@@ -27,6 +27,8 @@ All commands are available from the command palette (`Ctrl/Cmd + P`) under **Pok
 | Command | Description |
 | --- | --- |
 | **Sort collection table** | Sort the current note's table by a field and direction *(Editing view)*. → [Sorting](collection-table.md#sorting) |
+| **Increase quantity** | Add a copy to the card under the cursor *(Editing view)*. → [Changing quantities](collection-table.md#changing-quantities) |
+| **Decrease quantity** | Take away a copy of the card under the cursor; asks before it deletes the row of the last one *(Editing view)*. |
 | **Set location** | Set where you keep the card under the cursor, or all cards in the current note *(Editing view)*. → [Locations](collection-table.md#locations) |
 | **Organize collection** | Move the cards in your collection notes into the notes chosen by *Where new cards go*, after a preview. → [Organizing cards](adding-cards.md#organizing-cards-you-already-have) |
 

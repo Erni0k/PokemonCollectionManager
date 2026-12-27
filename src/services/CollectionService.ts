@@ -3,7 +3,7 @@ import type PokemonCollectionPlugin from "../main";
 import type { CachedCardMeta, CardKey, CollectionEntry } from "../types";
 import { propertiesOf } from "../notes";
 import { compareLocations, mergeLocations, placesIn, uniquePlaces } from "../location";
-import { rowIdentity } from "../rows";
+import { NoteRow, rowIdentity } from "../rows";
 import type { LoadedDeck } from "../deck";
 import { OwnedCopies, TradeCandidate, tradeCandidates } from "../trade";
 
@@ -50,6 +50,8 @@ export interface AggregatedCard {
 	image?: string;
 	/** Vault paths of the notes this card appears in. */
 	notePaths: string[];
+	/** The table rows that were added up. */
+	rows: NoteRow[];
 }
 
 /** The parsed table of one note in scope. */
@@ -173,14 +175,16 @@ export class CollectionService {
 		const byRow = new Map<string, AggregatedCard>();
 
 		for (const { file, list, entries } of notes) {
-			for (const e of entries) {
+			for (const [index, e] of entries.entries()) {
 				const printingKey = this.plugin.markdown.printingKey(e);
 				const meta = this.plugin.cache.getMeta(printingKey);
 				const { value: unit, currency } = this.priceOf(e, meta);
+				const row = { file, index, card: e };
 				const agg = `${list}\u0000${rowIdentity(e)}`;
 				const existing = byRow.get(agg);
 				if (existing) {
 					existing.quantity += e.quantity;
+					existing.rows.push(row);
 					// Prefer a non-zero price if we have one.
 					if (!existing.unitPrice && unit) {
 						existing.unitPrice = unit;
@@ -210,6 +214,7 @@ export class CollectionService {
 						dateAdded: meta?.dateAdded,
 						image: this.plugin.cache.getImage(printingKey, e.language),
 						notePaths: [file.path],
+						rows: [row],
 					});
 				}
 			}

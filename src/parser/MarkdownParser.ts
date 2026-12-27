@@ -184,32 +184,36 @@ export class MarkdownParser {
 
 	/** Parse all entries from a note's collection section (empty if none). */
 	parseEntries(content: string): CollectionEntry[] {
-		const section = this.findSection(content);
-		if (!section) return [];
-		return this.parseRows(section.inner);
+		return this.cardLines(content).map(({ card }) => card);
 	}
 
-	private parseRows(block: string): CollectionEntry[] {
-		const table = this.readTable(block);
+	/** Like {@link parseEntries}, with the number of the line in `content` that each card is on. */
+	cardLines(content: string): { line: number; card: CollectionEntry }[] {
+		const section = this.findSection(content);
+		const table = section && this.readTable(section.inner);
 		if (!table) return [];
-		return table.rows.flatMap((cells) => this.rowToEntry(cells, table.colMap) ?? []);
+		const first = content.slice(0, section.start + START_MARKER.length).split("\n").length - 1;
+		return table.rows.flatMap(({ line, cells }) => {
+			const card = this.rowToEntry(cells, table.colMap);
+			return card ? [{ line: first + line, card }] : [];
+		});
 	}
 
 	/** A table's rows and, from its header, the field each column holds. Null without a Card column. */
-	private readTable(block: string): { colMap: (ColField | null)[]; rows: string[][] } | null {
+	private readTable(block: string): { colMap: (ColField | null)[]; rows: { line: number; cells: string[] }[] } | null {
 		const lines = block
-			.split(/\r?\n/)
-			.map((l) => l.trim())
-			.filter((l) => l.startsWith("|"))
-			.map((l) => this.splitRow(l));
-		const header = lines.findIndex((cells) => this.isHeader(cells));
+			.split("\n")
+			.map((l, line) => ({ line, text: l.trim() }))
+			.filter(({ text }) => text.startsWith("|"))
+			.map(({ line, text }) => ({ line, cells: this.splitRow(text) }));
+		const header = lines.findIndex(({ cells }) => this.isHeader(cells));
 		if (header < 0) return null;
 		return {
-			colMap: lines[header].map((c) => HEADER_FIELD[c.toLowerCase()] ?? null),
+			colMap: lines[header].cells.map((c) => HEADER_FIELD[c.toLowerCase()] ?? null),
 			// Without the separator row that follows the header.
 			rows: lines
 				.slice(header + 1)
-				.filter((cells) => !cells.every((c) => /^:?-{2,}:?$/.test(c.replace(/\s/g, "")))),
+				.filter(({ cells }) => !cells.every((c) => /^:?-{2,}:?$/.test(c.replace(/\s/g, "")))),
 		};
 	}
 
@@ -345,20 +349,24 @@ export class MarkdownParser {
 
 	/** Position in {@link parseEntries} of the card on line number `line` of `content`; -1 if there is none. */
 	entryIndexAt(content: string, line: number): number {
-		const section = this.findSection(content);
-		if (!section) return -1;
-		const first = content.slice(0, section.start + START_MARKER.length).split("\n").length - 1;
-		const rows = section.inner.split("\n");
-		const countTo = (end: number): number => this.parseRows(rows.slice(0, Math.max(0, end)).join("\n")).length;
-		const before = countTo(line - first);
-		return countTo(line - first + 1) > before ? before : -1;
+		return this.cardLines(content).findIndex((row) => row.line === line);
+	}
+
+	/** Split a Markdown table row into trimmed cell values. */
+	private splitRow(row: string): string[] {
+		const parts = this.rawCells(row);
+		// Drop the empty leading/trailing cells produced by the outer pipes.
+		if (parts.length && parts[0].trim() === "") parts.shift();
+		if (parts.length && parts[parts.length - 1].trim() === "") parts.pop();
+		return parts.map((c) => c.replace(/\\\|/g, "|").trim());
 	}
 
 	/**
-	 * Split a Markdown table row into trimmed cell values. Handles `\|`, and the
-	 * unescaped pipes that versions before 1.2.0 wrote inside a key comment.
+	 * What is between the pipes of a table row, and before and after them.
+	 * Handles `\|`, and the unescaped pipes that versions before 1.2.0 wrote
+	 * inside a key comment.
 	 */
-	private splitRow(row: string): string[] {
+	private rawCells(row: string): string[] {
 		// Split on unescaped pipes. (No regex lookbehind: it crashes on iOS < 16.4.)
 		const parts: string[] = [];
 		let cell = "";
@@ -377,10 +385,7 @@ export class MarkdownParser {
 			}
 		}
 		parts.push(cell);
-		// Drop the empty leading/trailing cells produced by the outer pipes.
-		if (parts.length && parts[0].trim() === "") parts.shift();
-		if (parts.length && parts[parts.length - 1].trim() === "") parts.pop();
-		return parts.map((c) => c.replace(/\\\|/g, "|").trim());
+		return parts;
 	}
 
 	// --- rendering ----------------------------------------------------------
@@ -558,10 +563,34 @@ export class MarkdownParser {
 		return content.slice(0, section.start) + rendered + content.slice(section.end);
 	}
 
+	/**
+	 * `content` with another quantity for the card on line number `line`, or
+	 * without that line if it is null. Unlike {@link replaceSection}, this
+	 * leaves the rest of the table as it is written.
+	 */
+	withQuantity(content: string, line: number, quantity: number | null): string {
+		this.requireReadable(content);
+		const lines = content.split("\n");
+		if (quantity === null) lines.splice(line, 1);
+		else {
+			const row = lines[line].replace(/\r$/, "");
+			const end = lines[line].slice(row.length);
+			const cells = this.rawCells(row);
+			// The first one is what comes before the first pipe.
+			cells[1 + this.quantityColumn(content)] = ` ${quantity} `;
+			lines[line] = cells.join("|") + end;
+		}
+		return lines.join("\n");
+	}
+
+	private quantityColumn(content: string): number {
+		return this.readTable(this.findSection(content)?.inner ?? "")?.colMap.indexOf("quantity") ?? -1;
+	}
+
 	/** Throws, with the reason, if `content` has a table its cards can't be read from. */
 	requireReadable(content: string): void {
 		const block = this.findSection(content)?.inner ?? "";
-		if (/^\s*\|/m.test(block) && !this.readTable(block)?.colMap.includes("quantity")) {
+		if (/^\s*\|/m.test(block) && this.quantityColumn(content) < 0) {
 			throw new Error('the card table needs columns named "Card" and "Qty"');
 		}
 	}

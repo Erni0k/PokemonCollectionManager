@@ -3,6 +3,7 @@ import type PokemonCollectionPlugin from "../main";
 import type { SortDirection, SortField } from "../parser/MarkdownParser";
 import { errorText } from "../errors";
 import { isStale, timeAgo } from "../currency";
+import { keepStepperFocus, quantityStepper } from "./quantity";
 
 /** Map a header label (lowercased) to a sortable field. */
 const FIELD_BY_HEADER: Record<string, SortField> = {
@@ -33,12 +34,14 @@ const sortState = new Map<string, { field: SortField; dir: SortDirection }>();
 /**
  * Makes collection-table headers clickable in Reading view: clicking a column
  * sorts the underlying Markdown section (persisted to the note) and re-renders.
+ * Quantities get "−" and "+" buttons. Live Preview draws tables without calling
+ * post processors, so it has neither.
  */
 export function registerTableSort(plugin: PokemonCollectionPlugin): void {
 	plugin.registerMarkdownPostProcessor(
 		(el: HTMLElement, ctx: MarkdownPostProcessorContext) => {
 			el.querySelectorAll("table").forEach((table) => {
-				enhanceTable(plugin, table, ctx.sourcePath);
+				enhanceTable(plugin, table, ctx);
 			});
 		}
 	);
@@ -47,8 +50,9 @@ export function registerTableSort(plugin: PokemonCollectionPlugin): void {
 function enhanceTable(
 	plugin: PokemonCollectionPlugin,
 	table: HTMLTableElement,
-	sourcePath: string
+	ctx: MarkdownPostProcessorContext
 ): void {
+	const { sourcePath } = ctx;
 	const headers = Array.from(
 		table.querySelectorAll<HTMLElement>("thead th")
 	);
@@ -83,6 +87,54 @@ function enhanceTable(
 	});
 
 	void annotatePrices(plugin, table, sourcePath, labels);
+	addSteppers(plugin, table, ctx, labels.indexOf("qty"));
+	keepPlace(plugin, table, sourcePath);
+}
+
+/** "−" and "+" next to every quantity. */
+function addSteppers(
+	plugin: PokemonCollectionPlugin,
+	table: HTMLTableElement,
+	ctx: MarkdownPostProcessorContext,
+	qtyIdx: number
+): void {
+	const file = plugin.app.vault.getAbstractFileByPath(ctx.sourcePath);
+	// The text this table was drawn from. The note can have changed since.
+	const drawn = ctx.getSectionInfo(table);
+	if (!drawn || !(file instanceof TFile)) return;
+	const cards = new Map(plugin.markdown.cardLines(drawn.text).map(({ line, card }, index) => [line, { file, index, card }]));
+	// After the header and the line below it.
+	const firstLine = drawn.lineStart + 2;
+	table.querySelectorAll<HTMLTableRowElement>("tbody tr").forEach((tr, i) => {
+		const row = cards.get(firstLine + i);
+		const cell = tr.cells[qtyIdx];
+		// A cell that shows anything other than the number was written by hand and stays.
+		if (!row || cell?.textContent?.trim() !== String(row.card.quantity)) return;
+		cell.empty();
+		quantityStepper(plugin, cell, [row]);
+	});
+}
+
+/**
+ * Obsidian replaces the table when its note changes. A wide table keeps how far
+ * it was scrolled, so that the button that was pressed stays under the pointer,
+ * and the focus goes back to the button that had it.
+ */
+function keepPlace({ app }: PokemonCollectionPlugin, table: HTMLTableElement, sourcePath: string): void {
+	const earlier: { pane: HTMLElement; old: HTMLElement; scrolled: number; giveFocus: (next: HTMLElement) => void }[] = [];
+	app.workspace.iterateAllLeaves(({ view: { containerEl: pane } }) => {
+		for (const old of Array.from(pane.querySelectorAll<HTMLElement>("table[data-pokemon-note]"))) {
+			if (old.dataset.pokemonNote !== sourcePath) continue;
+			earlier.push({ pane, old, scrolled: old.parentElement?.scrollLeft ?? 0, giveFocus: keepStepperFocus(old) });
+		}
+	});
+	table.dataset.pokemonNote = sourcePath;
+	queueMicrotask(() => {
+		const replaced = earlier.find(({ pane, old }) => !old.isConnected && pane.contains(table));
+		if (!replaced) return;
+		if (table.parentElement) table.parentElement.scrollLeft = replaced.scrolled;
+		replaced.giveFocus(table);
+	});
 }
 
 /**
